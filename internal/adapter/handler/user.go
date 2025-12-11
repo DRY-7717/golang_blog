@@ -1,0 +1,114 @@
+package handler
+
+import (
+	"go_blog/core/domain/entity"
+	"go_blog/core/service"
+	"go_blog/internal/adapter/handler/request"
+	"go_blog/internal/adapter/handler/response"
+	"go_blog/utils/validation"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/gofiber/fiber/v2"
+	"github.com/rs/zerolog/log"
+)
+
+type UserHandlerInterface interface {
+	RegisterUser(c *fiber.Ctx) error
+	Login(c *fiber.Ctx) error
+}
+
+type UserHandler struct {
+	UserServiceInterface service.UserServiceInterface
+	Validator            *validator.Validate
+}
+
+func NewUserHandler(userServiceInterface service.UserServiceInterface, validator *validator.Validate) UserHandlerInterface {
+	return &UserHandler{
+		UserServiceInterface: userServiceInterface,
+		Validator:            validator,
+	}
+}
+
+// RegisterUser implements UserHandlerInterface.
+func (u *UserHandler) RegisterUser(c *fiber.Ctx) error {
+	var (
+		req     = request.RegisterRequest{}
+		resp    = response.SuccessResponseDefault{}
+		respErr = response.ErrorResponseDefault{}
+		ctx     = c.UserContext()
+	)
+	
+
+	reqEntity := entity.UserEntity{
+		Name:     req.Name,
+		Email:    req.Email,
+		Address:  req.Address,
+		Password: req.Password,
+	}
+
+	err := u.UserServiceInterface.RegisterUser(ctx, reqEntity)
+
+	if err != nil {
+		log.Error().Err(err).Msg("[HANDLER] RegisterUser - 3 ")
+		respErr.Message = err.Error()
+		respErr.Status = false
+		return c.Status(fiber.StatusInternalServerError).JSON(respErr)
+	}
+
+	resp.Meta.Message = "success register user"
+	resp.Meta.Status = true
+	resp.Data = nil
+	resp.Pagination = nil
+	return c.Status(fiber.StatusCreated).JSON(resp)
+
+}
+
+// Login implements UserHandlerInterface.
+func (u *UserHandler) Login(c *fiber.Ctx) error {
+	var (
+		req       = request.LoginRequest{}
+		resp      = response.SuccessResponseDefault{}
+		respLogin = response.LoginResponse{}
+		respErr   = response.ErrorResponseDefault{}
+		ctx       = c.UserContext()
+	)
+
+	if err := c.BodyParser(&req); err != nil {
+		log.Error().Err(err).Msg("[HANDLER] Login - 1 ")
+		respErr.Message = err.Error()
+		respErr.Status = false
+		return c.Status(fiber.StatusUnprocessableEntity).JSON(respErr)
+	}
+
+	if err := u.Validator.Struct(&req); err != nil {
+		log.Error().Err(err).Msg("[HANDLER] Login - 2 ")
+		errors := validation.CustomValidator(err)
+		respErr.Message = "Invalid request"
+		respErr.Status = false
+		respErr.Errors = errors
+		return c.Status(fiber.StatusBadRequest).JSON(respErr)
+	}
+
+	reqEntity := &entity.UserEntity{
+		Email:    req.Email,
+		Password: req.Password,
+	}
+
+	token, err := u.UserServiceInterface.Login(ctx, reqEntity)
+
+	if err != nil {
+		log.Error().Err(err).Msg("[HANDLER] Login - 3 ")
+		respErr.Message = err.Error()
+		respErr.Status = false
+		return c.Status(fiber.StatusInternalServerError).JSON(respErr)
+	}
+
+	respLogin.Token = token
+
+	resp.Meta.Message = "success login user"
+	resp.Meta.Status = true
+	resp.Data = respLogin
+	resp.Pagination = nil
+	return c.Status(fiber.StatusOK).JSON(resp)
+
+}

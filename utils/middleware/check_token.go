@@ -1,0 +1,58 @@
+package middleware
+
+import (
+	"go_blog/config"
+	"go_blog/internal/adapter/handler/response"
+	"go_blog/utils/auth"
+	"strings"
+
+	"github.com/gofiber/fiber/v2"
+)
+
+type CheckTokenMiddleware interface {
+	CheckToken() fiber.Handler
+}
+
+type Options struct {
+	AuthJwt auth.JwtInterface
+}
+
+func NewCheckTokenMiddleware(cfg *config.Config) CheckTokenMiddleware {
+	opt := new(Options)
+	opt.AuthJwt = auth.NewJwt(cfg)
+
+	return opt
+}
+
+func (o *Options) CheckToken() fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		var respErr response.ErrorResponseDefault
+
+		authHeader := c.Get("Authorization")
+		if authHeader == "" {
+			respErr.Meta.Status = false
+			respErr.Meta.Message = "Missing Authorization header"
+			return c.Status(fiber.StatusUnauthorized).JSON(respErr)
+		}
+
+		parts := strings.Split(authHeader, "Bearer ")
+		if len(parts) != 2 {
+			respErr.Meta.Status = false
+			respErr.Meta.Message = "Invalid Authorization header format"
+			return c.Status(fiber.StatusUnauthorized).JSON(respErr)
+		}
+
+		tokenString := parts[1]
+
+		claims, err := o.AuthJwt.VerifyAccessToken(tokenString)
+		if err != nil {
+			respErr.Meta.Status = false
+			respErr.Meta.Message = "Invalid token"
+			return c.Status(fiber.StatusUnauthorized).JSON(respErr)
+		}
+
+		c.Locals("user", claims)
+
+		return c.Next()
+	}
+}
