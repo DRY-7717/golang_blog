@@ -12,20 +12,20 @@ import (
 
 func GenerateMarkdownToHTML(markdown string) string {
 
-	markdown = strings.ReplaceAll(markdown, `\n\n`, "<br>")
+	markdown = strings.ReplaceAll(markdown, `\n`, "<br>")
 
 	md := goldmark.New(
 		goldmark.WithExtensions(
-			extension.GFM,         // GitHub Flavored Markdown
-			extension.Typographer, // Smart quotes, dashes, etc
+			extension.GFM,
+			extension.Typographer,
 		),
 		goldmark.WithParserOptions(
-			parser.WithAutoHeadingID(), // Auto generate IDs untuk heading
+			parser.WithAutoHeadingID(),
 		),
 		goldmark.WithRendererOptions(
-			html.WithHardWraps(), // Convert \n jadi <br> (PENTING!)
-			html.WithXHTML(),     // Output XHTML compliant
-			html.WithUnsafe(),    // Allow raw HTML jika ada
+			html.WithHardWraps(),
+			html.WithXHTML(),
+			html.WithUnsafe(),
 		),
 	)
 
