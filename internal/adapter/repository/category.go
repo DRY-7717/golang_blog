@@ -48,15 +48,10 @@ func (c *CategoryRepository) CreateCategory(ctx context.Context, req entity.Cate
 // FindAllCategory implements CategoryRepoistoryInterface.
 func (c *CategoryRepository) FindAllCategory(ctx context.Context, search string, page, pageSize int) ([]entity.CategoryEntity, int64, error) {
 
-	var total int64
-	modelCategory := []model.Category{}
-
-	// Count total tanpa pagination
-	err := c.DB.Model(&model.Category{}).Count(&total).Error
-	if err != nil {
-		log.Err(err).Msg("[REPOSITORY] FindAllCategory - 1")
-		return nil, 0, err
-	}
+	var (
+		total         int64
+		modelCategory []model.Category
+	)
 
 	query := c.DB.Model(&model.Category{}).
 		Select(`
@@ -68,18 +63,22 @@ func (c *CategoryRepository) FindAllCategory(ctx context.Context, search string,
 
 	if search != "" {
 		// untuk postgresql untuk query like bukan pakai like tapi ilike
-		query.Where("name ilike ?", "%"+search+"%")
-		query.Count(&total)
+		query = query.Where("name ilike ?", "%"+search+"%")
+	}
+
+	err := query.Count(&total).Error
+	if err != nil {
+		log.Err(err).Msg("[REPOSITORY] FindAllCategory - 1")
+		return nil, 0, err
 	}
 
 	err = query.Order("created_at desc").Scopes(pagination.Paginate(page, pageSize)).Scan(&modelCategory).Error
-
 	if err != nil {
 		log.Err(err).Msg("[REPOSITORY] UpdateCategory - 2 ")
 		return nil, 0, err
 	}
 
-	var categoryEntities []entity.CategoryEntity
+	categoryEntities := make([]entity.CategoryEntity, 0, len(modelCategory))
 
 	for _, data := range modelCategory {
 		categoryEntities = append(categoryEntities, entity.CategoryEntity{
