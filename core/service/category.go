@@ -8,7 +8,7 @@ import (
 
 type CategoryServiceInterface interface {
 	CreateCategory(ctx context.Context, req entity.CategoryEntity) error
-	FindAllCategory(ctx context.Context, page, pageSize int) ([]entity.CategoryEntity, int64, error)
+	FindAllCategory(ctx context.Context, search string, page, pageSize int) ([]entity.CategoryEntity, int64, error)
 	FindByIDCategory(ctx context.Context, id int64) (*entity.CategoryEntity, error)
 	UpdateCategory(ctx context.Context, req entity.CategoryEntity) error
 	DeleteCategory(ctx context.Context, id int64) error
@@ -30,8 +30,8 @@ func (c *CategoryService) CreateCategory(ctx context.Context, req entity.Categor
 }
 
 // FindAllCategory implements CategoryServiceInterface.
-func (c *CategoryService) FindAllCategory(ctx context.Context, page, pageSize int) ([]entity.CategoryEntity, int64, error) {
-	return c.CategoryRepoistoryInterface.FindAllCategory(ctx, page, pageSize)
+func (c *CategoryService) FindAllCategory(ctx context.Context, search string, page, pageSize int) ([]entity.CategoryEntity, int64, error) {
+	return c.CategoryRepoistoryInterface.FindAllCategory(ctx, search, page, pageSize)
 }
 
 // FindByIDCategory implements CategoryServiceInterface.

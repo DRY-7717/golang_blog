@@ -109,8 +109,9 @@ func (ch *CategoryHandler) FindAllCategory(c *fiber.Ctx) error {
 	}
 
 	page, pageSize := pagination.GetPaginationParams(c)
+	search := c.Query("search")
 
-	results, total, err := ch.CategoryServiceInterface.FindAllCategory(ctx, page, pageSize)
+	results, total, err := ch.CategoryServiceInterface.FindAllCategory(ctx, search, page, pageSize)
 
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] FindAllCategory - 2 ")

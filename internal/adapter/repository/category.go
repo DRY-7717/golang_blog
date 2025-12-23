@@ -13,7 +13,7 @@ import (
 
 type CategoryRepoistoryInterface interface {
 	CreateCategory(ctx context.Context, req entity.CategoryEntity) error
-	FindAllCategory(ctx context.Context, page, pageSize int) ([]entity.CategoryEntity, int64, error)
+	FindAllCategory(ctx context.Context, search string, page, pageSize int) ([]entity.CategoryEntity, int64, error)
 	FindByIDCategory(ctx context.Context, id int64) (*entity.CategoryEntity, error)
 	UpdateCategory(ctx context.Context, req entity.CategoryEntity) error
 	DeleteCategory(ctx context.Context, id int64) error
@@ -46,7 +46,7 @@ func (c *CategoryRepository) CreateCategory(ctx context.Context, req entity.Cate
 }
 
 // FindAllCategory implements CategoryRepoistoryInterface.
-func (c *CategoryRepository) FindAllCategory(ctx context.Context, page, pageSize int) ([]entity.CategoryEntity, int64, error) {
+func (c *CategoryRepository) FindAllCategory(ctx context.Context, search string, page, pageSize int) ([]entity.CategoryEntity, int64, error) {
 
 	var total int64
 	modelCategory := []model.Category{}
@@ -58,16 +58,21 @@ func (c *CategoryRepository) FindAllCategory(ctx context.Context, page, pageSize
 		return nil, 0, err
 	}
 
-	err = c.DB.Model(&model.Category{}).
+	query := c.DB.Model(&model.Category{}).
 		Select(`
         categories.id,
         categories.name,
         categories.created_at,
-        (SELECT COUNT(*) FROM posts WHERE posts.category_id = categories.id) AS post_count
-    `).
-		Order("created_at desc").
-		Scopes(pagination.Paginate(page, pageSize)).
-		Scan(&modelCategory).Error
+        (select count(*) from posts where posts.category_id = categories.id and posts.deleted_at is null) as post_count
+    `)
+
+	if search != "" {
+		// untuk postgresql untuk query like bukan pakai like tapi ilike
+		query.Where("name ilike ?", "%"+search+"%")
+		query.Count(&total)
+	}
+
+	err = query.Order("created_at desc").Scopes(pagination.Paginate(page, pageSize)).Scan(&modelCategory).Error
 
 	if err != nil {
 		log.Err(err).Msg("[REPOSITORY] UpdateCategory - 2 ")
