@@ -12,7 +12,7 @@ import (
 
 type PostRepositoryInterface interface {
 	CreatePost(ctx context.Context, req entity.PostEntity) error
-	FindAllPost(ctx context.Context, page, pageSize int) ([]entity.PostEntity, int64, error)
+	FindAllPost(ctx context.Context, search string, page, pageSize int) ([]entity.PostEntity, int64, error)
 	FindByIDPost(ctx context.Context, id int64) (*entity.PostEntity, error)
 	UpdatePost(ctx context.Context, req entity.PostEntity) error
 	DeletePost(ctx context.Context, id int64) error
@@ -48,24 +48,28 @@ func (p *PostRepository) CreatePost(ctx context.Context, req entity.PostEntity) 
 }
 
 // FindAllPost implements PostRepositoryInterface.
-func (p *PostRepository) FindAllPost(ctx context.Context, page int, pageSize int) ([]entity.PostEntity, int64, error) {
-	var total int64
+func (p *PostRepository) FindAllPost(ctx context.Context, search string, page int, pageSize int) ([]entity.PostEntity, int64, error) {
+	var (
+		total     int64
+		modelPost []model.Post
+	)
 
-	// get count data
+	query := p.DB.Model(&model.Post{})
 
-	if err := p.DB.Model(&model.Post{}).Count(&total).Error; err != nil {
+	if search != "" {
+		query = query.Where("title ilike ?", "%"+search+"%")
+	}
+
+	if err := query.Count(&total).Error; err != nil {
 		log.Err(err).Msg("[REPOSITORY] FindAllPost - 1 ")
 		return nil, 0, err
 	}
 
-	modelPost := []model.Post{}
-
-	err := p.DB.Preload("User", func(db *gorm.DB) *gorm.DB {
+	err := query.Preload("User", func(db *gorm.DB) *gorm.DB {
 		return db.Select("id", "name")
 	}).Preload("Category", func(db *gorm.DB) *gorm.DB {
 		return db.Select("id", "name")
-	}).
-		Scopes(pagination.Paginate(page, pageSize)).
+	}).Scopes(pagination.Paginate(page, pageSize)).
 		Order("created_at desc").
 		Find(&modelPost).Error
 
@@ -74,10 +78,9 @@ func (p *PostRepository) FindAllPost(ctx context.Context, page int, pageSize int
 		return nil, 0, err
 	}
 
-	var postEntities []entity.PostEntity
-
+	postEntities := make([]entity.PostEntity, 0, len(modelPost))
 	for _, post := range modelPost {
-		postEntity := entity.PostEntity{
+		postEntities = append(postEntities, entity.PostEntity{
 			ID:           post.ID,
 			UserID:       post.UserID,
 			UserName:     post.User.Name,
@@ -88,9 +91,7 @@ func (p *PostRepository) FindAllPost(ctx context.Context, page int, pageSize int
 			Body:         post.Body,
 			IsActive:     post.IsActive,
 			CreatedAt:    post.CreatedAt,
-		}
-
-		postEntities = append(postEntities, postEntity)
+		})
 	}
 
 	return postEntities, total, nil
@@ -106,8 +107,7 @@ func (p *PostRepository) FindByIDPost(ctx context.Context, id int64) (*entity.Po
 		return db.Select("id", "name")
 	}).Preload("Category", func(db *gorm.DB) *gorm.DB {
 		return db.Select("id", "name")
-	}).
-		Where("id = ?", id).
+	}).Where("id = ?", id).
 		Order("created_at desc").
 		First(&modelPost).Error
 

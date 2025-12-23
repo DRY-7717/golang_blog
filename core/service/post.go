@@ -11,7 +11,7 @@ import (
 
 type PostServiceInterface interface {
 	CreatePost(ctx context.Context, req entity.PostEntity) error
-	FindAllPost(ctx context.Context, page, pageSize int) ([]entity.PostEntity, int64, error)
+	FindAllPost(ctx context.Context, search string, page, pageSize int) ([]entity.PostEntity, int64, error)
 	FindByIDPost(ctx context.Context, id int64) (*entity.PostEntity, error)
 	UpdatePost(ctx context.Context, req entity.PostEntity) error
 	DeletePost(ctx context.Context, id int64) error
@@ -34,8 +34,8 @@ func (p *PostService) CreatePost(ctx context.Context, req entity.PostEntity) err
 }
 
 // FindAllPost implements PostServiceInterface.
-func (p *PostService) FindAllPost(ctx context.Context, page int, pageSize int) ([]entity.PostEntity, int64, error) {
-	return p.PostRepoInterface.FindAllPost(ctx, page, pageSize)
+func (p *PostService) FindAllPost(ctx context.Context, search string, page int, pageSize int) ([]entity.PostEntity, int64, error) {
+	return p.PostRepoInterface.FindAllPost(ctx, search, page, pageSize)
 }
 
 // FindByIDPost implements PostServiceInterface.
@@ -58,6 +58,6 @@ func (p *PostService) UpdatePost(ctx context.Context, req entity.PostEntity) err
 
 // DeletePost implements PostServiceInterface.
 func (p *PostService) DeletePost(ctx context.Context, id int64) error {
-	
+
 	return p.PostRepoInterface.DeletePost(ctx, id)
 }

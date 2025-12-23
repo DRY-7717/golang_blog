@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"fmt"
 	"go_blog/core/domain/entity"
 	"go_blog/core/service"
 	"go_blog/internal/adapter/handler/request"
@@ -119,8 +120,10 @@ func (p *PostHandler) FindAllPost(c *fiber.Ctx) error {
 	}
 
 	page, pageSize := pagination.GetPaginationParams(c)
+	search := c.Query("search")
 
-	results, total, err := p.PostServiceInterface.FindAllPost(ctx, page, pageSize)
+	fmt.Println(search)
+	results, total, err := p.PostServiceInterface.FindAllPost(ctx, search, page, pageSize)
 
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] FindAllPost - 2 ")
