@@ -9,7 +9,7 @@ create table
         is_active boolean null default false,
         created_at timestamp not null default current_timestamp,
         updated_at timestamp null default current_timestamp,
-        deleted_at timestamp null default current_timestamp
+        deleted_at timestamp null default null
     );
 
 create index idx_posts_user_id on posts (user_id);

@@ -4,5 +4,5 @@ create table
         name varchar(20) not null,
         created_at timestamp not null default current_timestamp,
         updated_at timestamp null default current_timestamp,
-        deleted_at timestamp null default current_timestamp
+        deleted_at timestamp null default null
     )

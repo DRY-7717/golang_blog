@@ -5,9 +5,9 @@ create table
         post_id int references posts (id) on delete cascade,
         created_at timestamp not null default current_timestamp,
         updated_at timestamp null default current_timestamp,
-        deleted_at timestamp null default current_timestamp
+        constraint unique_user_post_like unique (user_id, post_id)
     );
 
 create index idx_likes_user_id on likes (user_id);
-create index idx_likes_post_id on likes (post_id);
 
+create index idx_likes_post_id on likes (post_id);

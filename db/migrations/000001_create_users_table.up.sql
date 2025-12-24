@@ -10,5 +10,5 @@ create table
         role varchar(7) null default 'user',
         created_at timestamp not null default current_timestamp,
         updated_at timestamp null default current_timestamp,
-        deleted_at timestamp null default current_timestamp
+        deleted_at timestamp null default null
     )
