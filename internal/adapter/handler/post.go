@@ -9,7 +9,6 @@ import (
 	"go_blog/utils/conv"
 	"go_blog/utils/pagination"
 	"go_blog/utils/validation"
-	"strconv"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v2"
@@ -172,16 +171,8 @@ func (p *PostHandler) FindByIDPost(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
-	rawID := c.Params("id")
-	id, err := conv.StringToInt64(rawID)
-	if err != nil {
-		log.Error().Err(err).Msg("[HANDLER] FindByIDPost - 2 ")
-		respErr.Message = err.Error()
-		respErr.Status = false
-		return c.Status(fiber.StatusBadRequest).JSON(respErr)
-	}
-
-	result, err := p.PostServiceInterface.FindByIDPost(ctx, id)
+	slug := c.Params("slug")
+	result, err := p.PostServiceInterface.FindByIDPost(ctx, slug)
 
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] FindByIDPost - 3 ")
@@ -224,14 +215,7 @@ func (p *PostHandler) UpdatePost(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
-	rawID := c.Params("id")
-	id, err := conv.StringToInt64(rawID)
-	if err != nil {
-		log.Error().Err(err).Msg("[HANDLER] FindByIDPost - 2 ")
-		respErr.Message = err.Error()
-		respErr.Status = false
-		return c.Status(fiber.StatusBadRequest).JSON(respErr)
-	}
+	slug := c.Params("slug")
 
 	if err := c.BodyParser(&req); err != nil {
 		log.Error().Err(err).Msg("[HANDLER] UpdatePost - 3 ")
@@ -258,10 +242,10 @@ func (p *PostHandler) UpdatePost(c *fiber.Ctx) error {
 	}
 
 	reqEntity := entity.PostEntity{
-		ID:         id,
 		UserID:     userID,
 		CategoryID: req.CategoryID,
 		Title:      req.Title,
+		Slug:       slug,
 		Body:       req.Body,
 		IsActive:   req.IsActive,
 	}
@@ -299,10 +283,9 @@ func (p *PostHandler) DeletePost(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
-	rawID := c.Params("id")
-	id, _ := strconv.ParseInt(rawID, 10, 64)
+	slug := c.Params("slug")
 
-	err := p.PostServiceInterface.DeletePost(ctx, id)
+	err := p.PostServiceInterface.DeletePost(ctx, slug)
 
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] DeletePost - 2 ")

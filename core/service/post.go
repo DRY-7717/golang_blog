@@ -12,9 +12,9 @@ import (
 type PostServiceInterface interface {
 	CreatePost(ctx context.Context, req entity.PostEntity) error
 	FindAllPost(ctx context.Context, search string, page, pageSize int) ([]entity.PostEntity, int64, error)
-	FindByIDPost(ctx context.Context, id int64) (*entity.PostEntity, error)
+	FindByIDPost(ctx context.Context, slug string) (*entity.PostEntity, error)
 	UpdatePost(ctx context.Context, req entity.PostEntity) error
-	DeletePost(ctx context.Context, id int64) error
+	DeletePost(ctx context.Context, slug string) error
 }
 
 type PostService struct {
@@ -39,14 +39,14 @@ func (p *PostService) FindAllPost(ctx context.Context, search string, page int, 
 }
 
 // FindByIDPost implements PostServiceInterface.
-func (p *PostService) FindByIDPost(ctx context.Context, id int64) (*entity.PostEntity, error) {
-	return p.PostRepoInterface.FindByIDPost(ctx, id)
+func (p *PostService) FindByIDPost(ctx context.Context, slug string) (*entity.PostEntity, error) {
+	return p.PostRepoInterface.FindByIDPost(ctx, slug)
 }
 
 // UpdatePost implements PostServiceInterface.
 func (p *PostService) UpdatePost(ctx context.Context, req entity.PostEntity) error {
 
-	_, err := p.PostRepoInterface.FindByIDPost(ctx, req.ID)
+	_, err := p.PostRepoInterface.FindByIDPost(ctx, req.Slug)
 	if err != nil {
 		log.Err(err).Msg("[Service] UpdatePost - 1")
 		return err
@@ -57,7 +57,7 @@ func (p *PostService) UpdatePost(ctx context.Context, req entity.PostEntity) err
 }
 
 // DeletePost implements PostServiceInterface.
-func (p *PostService) DeletePost(ctx context.Context, id int64) error {
+func (p *PostService) DeletePost(ctx context.Context, slug string) error {
 
-	return p.PostRepoInterface.DeletePost(ctx, id)
+	return p.PostRepoInterface.DeletePost(ctx, slug)
 }

@@ -13,9 +13,9 @@ import (
 type PostRepositoryInterface interface {
 	CreatePost(ctx context.Context, req entity.PostEntity) error
 	FindAllPost(ctx context.Context, search string, page, pageSize int) ([]entity.PostEntity, int64, error)
-	FindByIDPost(ctx context.Context, id int64) (*entity.PostEntity, error)
+	FindByIDPost(ctx context.Context, slug string) (*entity.PostEntity, error)
 	UpdatePost(ctx context.Context, req entity.PostEntity) error
-	DeletePost(ctx context.Context, id int64) error
+	DeletePost(ctx context.Context, slug string) error
 }
 
 type PostRepository struct {
@@ -99,7 +99,7 @@ func (p *PostRepository) FindAllPost(ctx context.Context, search string, page in
 }
 
 // FindByIDPost implements PostRepositoryInterface.
-func (p *PostRepository) FindByIDPost(ctx context.Context, id int64) (*entity.PostEntity, error) {
+func (p *PostRepository) FindByIDPost(ctx context.Context, slug string) (*entity.PostEntity, error) {
 
 	modelPost := model.Post{}
 
@@ -107,7 +107,7 @@ func (p *PostRepository) FindByIDPost(ctx context.Context, id int64) (*entity.Po
 		return db.Select("id", "name")
 	}).Preload("Category", func(db *gorm.DB) *gorm.DB {
 		return db.Select("id", "name")
-	}).Where("id = ?", id).
+	}).Where("slug = ?", slug).
 		Order("created_at desc").
 		First(&modelPost).Error
 
@@ -137,7 +137,7 @@ func (p *PostRepository) UpdatePost(ctx context.Context, req entity.PostEntity) 
 
 	modelPost := model.Post{}
 
-	if err := p.DB.Where("id = ?", req.ID).First(&modelPost).Error; err != nil {
+	if err := p.DB.Where("slug = ?", req.Slug).First(&modelPost).Error; err != nil {
 		log.Err(err).Msg("[REPOSITORY] UpdatePost - 1 ")
 		return err
 	}
@@ -159,10 +159,10 @@ func (p *PostRepository) UpdatePost(ctx context.Context, req entity.PostEntity) 
 }
 
 // DeletePost implements PostRepositoryInterface.
-func (p *PostRepository) DeletePost(ctx context.Context, id int64) error {
+func (p *PostRepository) DeletePost(ctx context.Context, slug string) error {
 	modelPost := model.Post{}
 
-	if err := p.DB.Where("id = ?", id).First(&modelPost).Error; err != nil {
+	if err := p.DB.Where("slug = ?", slug).First(&modelPost).Error; err != nil {
 		log.Err(err).Msg("[REPOSITORY] DeletePost - 1 ")
 		return err
 	}
