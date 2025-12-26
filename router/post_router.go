@@ -22,11 +22,20 @@ func PostRouter(router fiber.Router, db *gorm.DB, validator *validator.Validate,
 
 	posts := router.Group("/posts")
 
-	admin := posts.Group("/admin")
-	admin.Get("", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.FindAllPost)
-	admin.Post("", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.CreatePost)
-	admin.Get("/:slug", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.FindByIDPost)
-	admin.Put("/:slug", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.UpdatePost)
-	admin.Delete("/:slug", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.DeletePost)
+	adminPost := posts.Group("/admin")
+	adminPost.Get("", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.FindAllPost)
+	adminPost.Post("", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.CreatePost)
+	adminPost.Get("/:slug", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.FindByIDPost)
+	adminPost.Put("/:slug", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.UpdatePost)
+	adminPost.Delete("/:slug", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.DeletePost)
+
+	// Like Post
+
+	likeRepository := repository.NewLikeRepository(db)
+	likeService := service.NewLikeService(likeRepository, postRepository)
+	likeHandler := handler.NewLikeHandler(likeService, validator)
+	likes := router.Group("/likes")
+	adminLike := likes.Group("/admin") 
+	adminLike.Post("", middleware.APIRateLimiter(), mid.CheckToken(), likeHandler.ToggleLike)
 
 }

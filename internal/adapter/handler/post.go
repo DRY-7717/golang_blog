@@ -72,7 +72,7 @@ func (p *PostHandler) CreatePost(c *fiber.Ctx) error {
 	userID, err := uuid.Parse(req.UserID)
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] CreatePost - 4")
-		respErr.Message = "Invalid menu_id format"
+		respErr.Message = "Invalid user_id format"
 		respErr.Status = false
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)
 	}
