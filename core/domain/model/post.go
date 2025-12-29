@@ -17,6 +17,8 @@ type Post struct {
 	IsActive   bool           `gorm:"column:is_active;default:false"`
 	User       *User          `gorm:"foreignKey:user_id;references:id"`
 	Category   *Category      `gorm:"foreignKey:category_id;references:id"`
+	IsLike     bool           `gorm:"-:migrate;column:is_like;->"`
+	LikePost   int64          `gorm:"-:migrate;column:like_post;->"`
 	CreatedAt  time.Time      `gorm:"column:created_at;autoCreateTime"`
 	UpdatedAt  time.Time      `gorm:"column:updated_at;autoCreateTime;autoUpdateTime"`
 	DeletedAt  gorm.DeletedAt `gorm:"index"`

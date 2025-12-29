@@ -16,6 +16,8 @@ type PostEntity struct {
 	Slug         string    `json:"slug"`
 	Body         string    `json:"body"`
 	IsActive     bool      `json:"is_active"`
+	IsLike       bool      `json:"is_like"`
+	LikePost     int64     `json:"like_post"`
 	CreatedAt    time.Time `json:"created_at"`
 	User         UserEntity
 	Category     CategoryEntity

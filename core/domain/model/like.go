@@ -13,3 +13,7 @@ type Like struct {
 	CreatedAt time.Time `gorm:"column:created_at;autoCreateTime"`
 	UpdatedAt time.Time `gorm:"column:updated_at;autoCreateTime;autoUpdateTime"`
 }
+
+func (Like) TableName() string {
+	return "likes"
+}

@@ -64,10 +64,20 @@ func (p *PostRepository) FindAllPost(ctx context.Context, search string, page in
 		log.Err(err).Msg("[REPOSITORY] FindAllPost - 1 ")
 		return nil, 0, err
 	}
-
-	err := query.Preload("User", func(db *gorm.DB) *gorm.DB {
-		return db.Select("id", "name")
-	}).Preload("Category", func(db *gorm.DB) *gorm.DB {
+	err := query.Select(`
+						posts.id, 
+						posts.user_id, 
+						posts.category_id, 
+						posts.title, 
+						posts.slug, 
+						posts.body, 
+						posts.is_active, 
+						posts.created_at, 
+						exists (select 1 from likes l where l.user_id = posts.user_id and l.post_slug = posts.slug) as is_like,
+						(select count(*) from likes where likes.post_slug = posts.slug) as like_post`).
+		Preload("User", func(db *gorm.DB) *gorm.DB {
+			return db.Select("id", "name")
+		}).Preload("Category", func(db *gorm.DB) *gorm.DB {
 		return db.Select("id", "name")
 	}).Scopes(pagination.Paginate(page, pageSize)).
 		Order("created_at desc").
@@ -90,6 +100,8 @@ func (p *PostRepository) FindAllPost(ctx context.Context, search string, page in
 			Slug:         post.Slug,
 			Body:         post.Body,
 			IsActive:     post.IsActive,
+			IsLike:       post.IsLike,
+			LikePost:     post.LikePost,
 			CreatedAt:    post.CreatedAt,
 		})
 	}
