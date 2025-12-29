@@ -12,3 +12,9 @@ func GetUserIDByContext(c *fiber.Ctx) uuid.UUID {
 	claims := user.(*entity.JwtEntity)
 	return claims.UserID
 }
+
+func GetUserRoleByContext(c *fiber.Ctx) string {
+	user := c.Locals("user")
+	claims := user.(*entity.JwtEntity)
+	return claims.Role
+}

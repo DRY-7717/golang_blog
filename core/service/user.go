@@ -8,12 +8,14 @@ import (
 	"go_blog/utils/auth"
 	"go_blog/utils/conv"
 
+	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
 )
 
 type UserServiceInterface interface {
 	RegisterUser(ctx context.Context, request entity.UserEntity) error
 	Login(ctx context.Context, request *entity.UserEntity) (string, error)
+	GetUserLogin(ctx context.Context, userID uuid.UUID) (*entity.UserEntity, error)
 }
 
 type UserService struct {
@@ -52,6 +54,7 @@ func (u *UserService) Login(ctx context.Context, request *entity.UserEntity) (st
 
 	jwtData := &entity.JwtEntity{
 		UserID: user.ID,
+		Role:   user.Role,
 	}
 
 	token, _, err := u.JwtAuth.GenerateToken(jwtData)
@@ -62,4 +65,9 @@ func (u *UserService) Login(ctx context.Context, request *entity.UserEntity) (st
 
 	return token, nil
 
+}
+
+// GetUserLogin implements UserServiceInterface.
+func (u *UserService) GetUserLogin(ctx context.Context, userID uuid.UUID) (*entity.UserEntity, error) {
+	return u.UserRepoInterface.GetUserLogin(ctx, userID)
 }

@@ -23,6 +23,7 @@ func SeedUser(db *gorm.DB) {
 			Email:    "admin@gmail.com",
 			Address:  "iraq",
 			Password: password,
+			Role:     "admin",
 		},
 		{
 			Name:     "User dummy",

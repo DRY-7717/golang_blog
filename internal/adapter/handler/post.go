@@ -118,6 +118,8 @@ func (p *PostHandler) FindAllPost(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
+
+
 	page, pageSize := pagination.GetPaginationParams(c)
 	search := c.Query("search")
 

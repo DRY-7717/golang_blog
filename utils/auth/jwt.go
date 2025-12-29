@@ -74,8 +74,14 @@ func (o *Options) VerifyAccessToken(token string) (*entity.JwtEntity, error) {
 			return nil, fmt.Errorf("invalid uuid format")
 		}
 
+		role, ok := claim["role"].(string)
+		if !ok {
+			return nil, fmt.Errorf("role not found or invalid type")
+		}
+
 		jwtData := &entity.JwtEntity{
 			UserID: userID,
+			Role:   role,
 		}
 
 		return jwtData, nil

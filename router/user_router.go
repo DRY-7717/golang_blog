@@ -19,9 +19,10 @@ func AuthRouter(router fiber.Router, db *gorm.DB, validator *validator.Validate,
 	userRepository := repository.NewUserRepository(db)
 	userService := service.NewUserService(userRepository, authJwt)
 	userHandler := handler.NewUserHandler(userService, validator)
-
+	mid := middleware.NewCheckTokenMiddleware(config)
 	user := router.Group("/auth")
 	user.Post("/register", middleware.AuthRateLimiter(), userHandler.RegisterUser)
 	user.Post("/login", middleware.AuthRateLimiter(), userHandler.Login)
+	user.Get("/me", middleware.APIRateLimiter(), mid.CheckToken(), userHandler.GetUserLogin)
 
 }

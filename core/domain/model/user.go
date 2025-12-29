@@ -12,6 +12,7 @@ type User struct {
 	Name      string         `gorm:"column:name;not null"`
 	Email     string         `gorm:"column:email;uniqueIndex;not null"`
 	Address   string         `gorm:"column:address;not null"`
+	Role      string         `gorm:"column:role;default:'user'"`
 	Password  string         `gorm:"column:password;not null"`
 	Posts     []Post         `gorm:"foreignKey:user_id;references:id"`
 	CreatedAt time.Time      `gorm:"column:created_at;autoCreateTime"`

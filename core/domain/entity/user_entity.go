@@ -8,4 +8,5 @@ type UserEntity struct {
 	Email    string    `json:"email"`
 	Address  string    `json:"address"`
 	Password string    `json:"password"`
+	Role     string    `json:"role"`
 }

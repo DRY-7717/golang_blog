@@ -23,10 +23,10 @@ func CategoryRouter(router fiber.Router, db *gorm.DB, validator *validator.Valid
 	categories := router.Group("/categories")
 
 	admin := categories.Group("/admin")
-	admin.Get("", middleware.APIRateLimiter(), mid.CheckToken(), categoryHandler.FindAllCategory)
-	admin.Post("", middleware.APIRateLimiter(), mid.CheckToken(), categoryHandler.CreateCategory)
-	admin.Get("/:id", middleware.APIRateLimiter(), mid.CheckToken(), categoryHandler.FindByIDCategory)
-	admin.Put("/:id", middleware.APIRateLimiter(), mid.CheckToken(), categoryHandler.UpdateCategory)
-	admin.Delete("/:id", middleware.APIRateLimiter(), mid.CheckToken(), categoryHandler.DeleteCategory)
+	admin.Get("", middleware.APIRateLimiter(), mid.CheckToken(), middleware.RoleOnly("admin"), categoryHandler.FindAllCategory)
+	admin.Post("", middleware.APIRateLimiter(), mid.CheckToken(), middleware.RoleOnly("admin"), categoryHandler.CreateCategory)
+	admin.Get("/:id", middleware.APIRateLimiter(), mid.CheckToken(), middleware.RoleOnly("admin"), categoryHandler.FindByIDCategory)
+	admin.Put("/:id", middleware.APIRateLimiter(), mid.CheckToken(), middleware.RoleOnly("admin"), categoryHandler.UpdateCategory)
+	admin.Delete("/:id", middleware.APIRateLimiter(), mid.CheckToken(), middleware.RoleOnly("admin"), categoryHandler.DeleteCategory)
 
 }

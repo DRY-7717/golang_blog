@@ -5,16 +5,19 @@ import (
 	"go_blog/core/service"
 	"go_blog/internal/adapter/handler/request"
 	"go_blog/internal/adapter/handler/response"
+	"go_blog/utils/conv"
 	"go_blog/utils/validation"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v2"
+	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
 )
 
 type UserHandlerInterface interface {
 	RegisterUser(c *fiber.Ctx) error
 	Login(c *fiber.Ctx) error
+	GetUserLogin(c *fiber.Ctx) error
 }
 
 type UserHandler struct {
@@ -37,7 +40,6 @@ func (u *UserHandler) RegisterUser(c *fiber.Ctx) error {
 		respErr = response.ErrorResponseDefault{}
 		ctx     = c.UserContext()
 	)
-	
 
 	reqEntity := entity.UserEntity{
 		Name:     req.Name,
@@ -109,6 +111,45 @@ func (u *UserHandler) Login(c *fiber.Ctx) error {
 	resp.Meta.Status = true
 	resp.Data = respLogin
 	resp.Pagination = nil
+	return c.Status(fiber.StatusOK).JSON(resp)
+
+}
+
+// GetUserLogin implements UserHandlerInterface.
+func (u *UserHandler) GetUserLogin(c *fiber.Ctx) error {
+	var (
+		respUser = response.UserLogin{}
+		resp     = response.SuccessResponseDefault{}
+		respErr  = response.ErrorResponseDefault{}
+		ctx      = c.UserContext()
+	)
+
+	user := conv.GetUserIDByContext(c)
+	if user == uuid.Nil {
+		log.Error().Msg("[HANDLER] GetUserLogin - 1 ")
+		respErr.Meta.Message = "Unauthorized"
+		respErr.Meta.Status = false
+		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
+	}
+
+	result, err := u.UserServiceInterface.GetUserLogin(ctx, user)
+
+	if err != nil {
+		log.Error().Err(err).Msg("[HANDLER] GetUserLogin - 1 ")
+		respErr.Message = err.Error()
+		respErr.Status = false
+		return c.Status(fiber.StatusInternalServerError).JSON(respErr)
+	}
+
+	respUser.ID = result.ID
+	respUser.Name = result.Name
+	respUser.Email = result.Email
+	respUser.Address = result.Address
+	respUser.Role = result.Role
+
+	resp.Meta.Message = "Fetch category by ID successfully"
+	resp.Meta.Status = true
+	resp.Data = respUser
 	return c.Status(fiber.StatusOK).JSON(resp)
 
 }

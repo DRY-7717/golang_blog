@@ -12,9 +12,8 @@ type ErrorResponseDefault struct {
 	Meta
 }
 
-
 type SuccessResponseDefault struct {
 	Meta       Meta                       `json:"meta"`
 	Data       interface{}                `json:"data,omitempty"`
-	Pagination *pagination.PaginationMeta `json:"pagination"`
+	Pagination *pagination.PaginationMeta `json:"pagination,omitempty"`
 }

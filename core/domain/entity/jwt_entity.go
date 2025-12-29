@@ -7,5 +7,6 @@ import (
 
 type JwtEntity struct {
 	UserID uuid.UUID `json:"user_id"`
+	Role   string    `json:"role"`
 	jwt.RegisteredClaims
 }
