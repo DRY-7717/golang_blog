@@ -5,12 +5,13 @@ import (
 	"go_blog/core/domain/entity"
 	"go_blog/internal/adapter/repository"
 
+	"github.com/google/uuid"
 	"github.com/gosimple/slug"
 )
 
 type PostServiceInterface interface {
 	CreatePost(ctx context.Context, req entity.PostEntity) error
-	FindAllPost(ctx context.Context, search string, page, pageSize int) ([]entity.PostEntity, int64, error)
+	FindAllPost(ctx context.Context, userID uuid.UUID, search string, page, pageSize int) ([]entity.PostEntity, int64, error)
 	FindBySlugPost(ctx context.Context, slug string) (*entity.PostEntity, error)
 	UpdatePost(ctx context.Context, req entity.PostEntity) error
 	DeletePost(ctx context.Context, id int64) error
@@ -33,8 +34,8 @@ func (p *PostService) CreatePost(ctx context.Context, req entity.PostEntity) err
 }
 
 // FindAllPost implements PostServiceInterface.
-func (p *PostService) FindAllPost(ctx context.Context, search string, page int, pageSize int) ([]entity.PostEntity, int64, error) {
-	return p.PostRepoInterface.FindAllPost(ctx, search, page, pageSize)
+func (p *PostService) FindAllPost(ctx context.Context, userID uuid.UUID, search string, page int, pageSize int) ([]entity.PostEntity, int64, error) {
+	return p.PostRepoInterface.FindAllPost(ctx, userID, search, page, pageSize)
 }
 
 // FindBySlugPost implements PostServiceInterface.

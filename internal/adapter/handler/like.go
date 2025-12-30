@@ -71,9 +71,18 @@ func (l *LikeHandler) ToggleLike(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)
 	}
 
+	postID, err := conv.StringToInt64(req.PostID)
+
+	if err != nil {
+		log.Error().Err(err).Msg("[HANDLER] UpdateCategory - 2 ")
+		respErr.Message = err.Error()
+		respErr.Status = false
+		return c.Status(fiber.StatusBadRequest).JSON(respErr)
+	}
+
 	reqEntity := entity.LikeEntity{
-		UserID:   userID,
-		PostSlug: req.PostSlug,
+		UserID: userID,
+		PostId: postID,
 	}
 
 	action, err := l.LikeServiceInterface.LikePostUser(ctx, reqEntity)

@@ -29,8 +29,8 @@ func NewLikeRepository(db *gorm.DB) LikeRepositoryInterface {
 func (l *LikeRepository) CreateLikePostUser(ctx context.Context, req entity.LikeEntity) error {
 
 	modelLike := model.Like{
-		UserID:   req.UserID,
-		PostSlug: req.PostSlug,
+		UserID: req.UserID,
+		PostID: req.PostId,
 	}
 
 	if err := l.DB.Create(&modelLike).Error; err != nil {
@@ -45,8 +45,8 @@ func (l *LikeRepository) CreateLikePostUser(ctx context.Context, req entity.Like
 func (l *LikeRepository) DeleteLikePostUser(ctx context.Context, req entity.LikeEntity) error {
 	modelLike := model.Like{}
 
-	if err := l.DB.Where("user_id = ? and post_slug = ?", req.UserID, req.PostSlug).Delete(&modelLike).Error; err != nil {
-		log.Err(err).Msg("[REPOSITORY] DeleteLike - 2 ")
+	if err := l.DB.Where("user_id = ? and post_id = ?", req.UserID, req.PostId).Delete(&modelLike).Error; err != nil {
+		log.Err(err).Msg("[REPOSITORY] DeleteLike - 1 ")
 		return err
 	}
 
@@ -56,11 +56,10 @@ func (l *LikeRepository) DeleteLikePostUser(ctx context.Context, req entity.Like
 // ToggleLikePostUser implements LikeRepositoryInterface.
 func (l *LikeRepository) ToggleLikePostUser(ctx context.Context, req entity.LikeEntity) (string, error) {
 	modelLike := model.Like{}
-	err := l.DB.Where("user_id = ? and post_slug = ?", req.UserID, req.PostSlug).First(&modelLike).Error
+	err := l.DB.Where("user_id = ? and post_id = ?", req.UserID, req.PostId).First(&modelLike).Error
 	if err != nil {
 		return "create", l.CreateLikePostUser(ctx, req)
 	} else {
 		return "delete", l.DeleteLikePostUser(ctx, req)
 	}
-
 }

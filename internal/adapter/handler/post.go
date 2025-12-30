@@ -122,7 +122,7 @@ func (p *PostHandler) FindAllPost(c *fiber.Ctx) error {
 	search := c.Query("search")
 
 	fmt.Println(search)
-	results, total, err := p.PostServiceInterface.FindAllPost(ctx, search, page, pageSize)
+	results, total, err := p.PostServiceInterface.FindAllPost(ctx, user, search, page, pageSize)
 
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] FindAllPost - 2 ")
@@ -220,7 +220,7 @@ func (p *PostHandler) UpdatePost(c *fiber.Ctx) error {
 	idParam := c.Params("id")
 	id, err := conv.StringToInt64(idParam)
 
-	fmt.Println("ini id",id)
+	fmt.Println("ini id", id)
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] UpdatePost - 2 ")
 		respErr.Message = err.Error()
@@ -264,7 +264,6 @@ func (p *PostHandler) UpdatePost(c *fiber.Ctx) error {
 	err = p.PostServiceInterface.UpdatePost(ctx, reqEntity)
 
 	if err != nil {
-		fmt.Println("ini id", id)
 		log.Error().Err(err).Msg("[HANDLER] UpdatePost - 6 ")
 		respErr.Message = err.Error()
 		respErr.Status = false

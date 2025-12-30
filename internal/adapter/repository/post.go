@@ -6,14 +6,16 @@ import (
 	"go_blog/core/domain/model"
 	"go_blog/utils/pagination"
 
+	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
 	"gorm.io/gorm"
 )
 
 type PostRepositoryInterface interface {
 	CreatePost(ctx context.Context, req entity.PostEntity) error
-	FindAllPost(ctx context.Context, search string, page, pageSize int) ([]entity.PostEntity, int64, error)
+	FindAllPost(ctx context.Context, userID uuid.UUID, search string, page, pageSize int) ([]entity.PostEntity, int64, error)
 	FindBySlugPost(ctx context.Context, slug string) (*entity.PostEntity, error)
+	FindByIDPost(ctx context.Context, id int64) (*entity.PostEntity, error)
 	UpdatePost(ctx context.Context, req entity.PostEntity) error
 	DeletePost(ctx context.Context, id int64) error
 }
@@ -48,7 +50,7 @@ func (p *PostRepository) CreatePost(ctx context.Context, req entity.PostEntity) 
 }
 
 // FindAllPost implements PostRepositoryInterface.
-func (p *PostRepository) FindAllPost(ctx context.Context, search string, page int, pageSize int) ([]entity.PostEntity, int64, error) {
+func (p *PostRepository) FindAllPost(ctx context.Context, userID uuid.UUID, search string, page int, pageSize int) ([]entity.PostEntity, int64, error) {
 	var (
 		total     int64
 		modelPost []model.Post
@@ -70,11 +72,11 @@ func (p *PostRepository) FindAllPost(ctx context.Context, search string, page in
 						posts.category_id, 
 						posts.title, 
 						posts.slug, 
-						posts.body, 
+						posts.body,
 						posts.is_active, 
 						posts.created_at, 
-						exists (select 1 from likes l where l.user_id = posts.user_id and l.post_slug = posts.slug) as is_like,
-						(select count(*) from likes where likes.post_slug = posts.slug) as like_post`).
+						exists (select 1 from likes l where l.user_id = ? and l.post_id = posts.id) as is_like,
+						(select count(*) from likes where likes.post_id = posts.id) as like_post`, userID).
 		Preload("User", func(db *gorm.DB) *gorm.DB {
 			return db.Select("id", "name")
 		}).Preload("Category", func(db *gorm.DB) *gorm.DB {
@@ -139,6 +141,33 @@ func (p *PostRepository) FindBySlugPost(ctx context.Context, slug string) (*enti
 		Body:         modelPost.Body,
 		IsActive:     modelPost.IsActive,
 		CreatedAt:    modelPost.CreatedAt,
+	}
+
+	return postEntity, nil
+}
+
+// FindByIDPost implements PostRepositoryInterface.
+func (p *PostRepository) FindByIDPost(ctx context.Context, id int64) (*entity.PostEntity, error) {
+	modelPost := model.Post{}
+
+	err := p.DB.Select("id, user_id, category_id, title, slug, body, is_active, created_at").Where("id = ?", id).
+		Order("created_at desc").
+		First(&modelPost).Error
+
+	if err != nil {
+		log.Err(err).Msg("[REPOSITORY] FindBySlugPost - 1 ")
+		return nil, err
+	}
+
+	postEntity := &entity.PostEntity{
+		ID:         modelPost.ID,
+		UserID:     modelPost.UserID,
+		CategoryID: modelPost.CategoryID,
+		Title:      modelPost.Title,
+		Slug:       modelPost.Slug,
+		Body:       modelPost.Body,
+		IsActive:   modelPost.IsActive,
+		CreatedAt:  modelPost.CreatedAt,
 	}
 
 	return postEntity, nil
