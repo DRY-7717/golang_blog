@@ -6,15 +6,14 @@ import (
 	"go_blog/internal/adapter/repository"
 
 	"github.com/gosimple/slug"
-	"github.com/rs/zerolog/log"
 )
 
 type PostServiceInterface interface {
 	CreatePost(ctx context.Context, req entity.PostEntity) error
 	FindAllPost(ctx context.Context, search string, page, pageSize int) ([]entity.PostEntity, int64, error)
-	FindByIDPost(ctx context.Context, slug string) (*entity.PostEntity, error)
+	FindBySlugPost(ctx context.Context, slug string) (*entity.PostEntity, error)
 	UpdatePost(ctx context.Context, req entity.PostEntity) error
-	DeletePost(ctx context.Context, slug string) error
+	DeletePost(ctx context.Context, id int64) error
 }
 
 type PostService struct {
@@ -38,26 +37,20 @@ func (p *PostService) FindAllPost(ctx context.Context, search string, page int, 
 	return p.PostRepoInterface.FindAllPost(ctx, search, page, pageSize)
 }
 
-// FindByIDPost implements PostServiceInterface.
-func (p *PostService) FindByIDPost(ctx context.Context, slug string) (*entity.PostEntity, error) {
-	return p.PostRepoInterface.FindByIDPost(ctx, slug)
+// FindBySlugPost implements PostServiceInterface.
+func (p *PostService) FindBySlugPost(ctx context.Context, slug string) (*entity.PostEntity, error) {
+	return p.PostRepoInterface.FindBySlugPost(ctx, slug)
 }
 
 // UpdatePost implements PostServiceInterface.
 func (p *PostService) UpdatePost(ctx context.Context, req entity.PostEntity) error {
 
-	_, err := p.PostRepoInterface.FindByIDPost(ctx, req.Slug)
-	if err != nil {
-		log.Err(err).Msg("[Service] UpdatePost - 1")
-		return err
-	}
 	req.Slug = slug.Make(req.Title)
 	return p.PostRepoInterface.UpdatePost(ctx, req)
 
 }
 
 // DeletePost implements PostServiceInterface.
-func (p *PostService) DeletePost(ctx context.Context, slug string) error {
-
-	return p.PostRepoInterface.DeletePost(ctx, slug)
+func (p *PostService) DeletePost(ctx context.Context, id int64) error {
+	return p.PostRepoInterface.DeletePost(ctx, id)
 }

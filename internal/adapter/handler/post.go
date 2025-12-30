@@ -19,7 +19,7 @@ import (
 type PostHandlerInterface interface {
 	CreatePost(c *fiber.Ctx) error
 	FindAllPost(c *fiber.Ctx) error
-	FindByIDPost(c *fiber.Ctx) error
+	FindBySlugPost(c *fiber.Ctx) error
 	UpdatePost(c *fiber.Ctx) error
 	DeletePost(c *fiber.Ctx) error
 }
@@ -118,8 +118,6 @@ func (p *PostHandler) FindAllPost(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
-
-
 	page, pageSize := pagination.GetPaginationParams(c)
 	search := c.Query("search")
 
@@ -158,8 +156,8 @@ func (p *PostHandler) FindAllPost(c *fiber.Ctx) error {
 
 }
 
-// FindByIDPost implements PostHandlerInterface.
-func (p *PostHandler) FindByIDPost(c *fiber.Ctx) error {
+// FindBySlugPost implements PostHandlerInterface.
+func (p *PostHandler) FindBySlugPost(c *fiber.Ctx) error {
 	var (
 		respPost = response.PostResponse{}
 		resp     = response.SuccessResponseDefault{}
@@ -169,17 +167,17 @@ func (p *PostHandler) FindByIDPost(c *fiber.Ctx) error {
 
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
-		log.Error().Msg("[HANDLER] FindByIDPost - 1 ")
+		log.Error().Msg("[HANDLER] FindBySlugPost - 1 ")
 		respErr.Meta.Message = "Unauthorized"
 		respErr.Meta.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
 	slug := c.Params("slug")
-	result, err := p.PostServiceInterface.FindByIDPost(ctx, slug)
+	result, err := p.PostServiceInterface.FindBySlugPost(ctx, slug)
 
 	if err != nil {
-		log.Error().Err(err).Msg("[HANDLER] FindByIDPost - 3 ")
+		log.Error().Err(err).Msg("[HANDLER] FindBySlugPost - 2 ")
 		respErr.Message = err.Error()
 		respErr.Status = false
 		return c.Status(fiber.StatusInternalServerError).JSON(respErr)
@@ -219,7 +217,16 @@ func (p *PostHandler) UpdatePost(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
-	slug := c.Params("slug")
+	idParam := c.Params("id")
+	id, err := conv.StringToInt64(idParam)
+
+	fmt.Println("ini id",id)
+	if err != nil {
+		log.Error().Err(err).Msg("[HANDLER] UpdatePost - 2 ")
+		respErr.Message = err.Error()
+		respErr.Status = false
+		return c.Status(fiber.StatusBadRequest).JSON(respErr)
+	}
 
 	if err := c.BodyParser(&req); err != nil {
 		log.Error().Err(err).Msg("[HANDLER] UpdatePost - 3 ")
@@ -246,10 +253,10 @@ func (p *PostHandler) UpdatePost(c *fiber.Ctx) error {
 	}
 
 	reqEntity := entity.PostEntity{
+		ID:         id,
 		UserID:     userID,
 		CategoryID: req.CategoryID,
 		Title:      req.Title,
-		Slug:       slug,
 		Body:       req.Body,
 		IsActive:   req.IsActive,
 	}
@@ -257,6 +264,7 @@ func (p *PostHandler) UpdatePost(c *fiber.Ctx) error {
 	err = p.PostServiceInterface.UpdatePost(ctx, reqEntity)
 
 	if err != nil {
+		fmt.Println("ini id", id)
 		log.Error().Err(err).Msg("[HANDLER] UpdatePost - 6 ")
 		respErr.Message = err.Error()
 		respErr.Status = false
@@ -287,12 +295,20 @@ func (p *PostHandler) DeletePost(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
-	slug := c.Params("slug")
-
-	err := p.PostServiceInterface.DeletePost(ctx, slug)
+	idParam := c.Params("id")
+	id, err := conv.StringToInt64(idParam)
 
 	if err != nil {
-		log.Error().Err(err).Msg("[HANDLER] DeletePost - 2 ")
+		log.Error().Err(err).Msg("[HANDLER] UpdatePost - 2 ")
+		respErr.Message = err.Error()
+		respErr.Status = false
+		return c.Status(fiber.StatusBadRequest).JSON(respErr)
+	}
+
+	err = p.PostServiceInterface.DeletePost(ctx, id)
+
+	if err != nil {
+		log.Error().Err(err).Msg("[HANDLER] DeletePost - 3 ")
 		respErr.Message = err.Error()
 		respErr.Status = false
 		return c.Status(fiber.StatusInternalServerError).JSON(respErr)
