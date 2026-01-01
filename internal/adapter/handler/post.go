@@ -298,7 +298,7 @@ func (p *PostHandler) DeletePost(c *fiber.Ctx) error {
 	id, err := conv.StringToInt64(idParam)
 
 	if err != nil {
-		log.Error().Err(err).Msg("[HANDLER] UpdatePost - 2 ")
+		log.Error().Err(err).Msg("[HANDLER] DeletePost - 2 ")
 		respErr.Message = err.Error()
 		respErr.Status = false
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)

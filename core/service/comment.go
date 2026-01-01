@@ -4,6 +4,8 @@ import (
 	"context"
 	"go_blog/core/domain/entity"
 	"go_blog/internal/adapter/repository"
+
+	"github.com/rs/zerolog/log"
 )
 
 type CommentServiceInterface interface {
@@ -14,6 +16,7 @@ type CommentServiceInterface interface {
 
 type CommentService struct {
 	CommentRepoInterface repository.CommentRepositoryInterface
+	PostRepoInterface    repository.PostRepositoryInterface
 }
 
 func NewCommentService(commenRepoInterface repository.CommentRepositoryInterface) CommentServiceInterface {
@@ -24,6 +27,14 @@ func NewCommentService(commenRepoInterface repository.CommentRepositoryInterface
 
 // CreateComment implements CommentServiceInterface.
 func (c *CommentService) CreateComment(ctx context.Context, req entity.CommentEntity) error {
+
+	_, err := c.PostRepoInterface.FindByIDPost(ctx, req.PostID)
+
+	if err != nil {
+		log.Err(err).Msg("[SERVICE] CreateComment - 1")
+		return err
+	}
+
 	return c.CommentRepoInterface.CreateComment(ctx, req)
 }
 
@@ -34,5 +45,12 @@ func (c *CommentService) DeleteComment(ctx context.Context, idComment int64) err
 
 // UpdateComment implements CommentServiceInterface.
 func (c *CommentService) UpdateComment(ctx context.Context, req entity.CommentEntity) error {
+	_, err := c.PostRepoInterface.FindByIDPost(ctx, req.PostID)
+
+	if err != nil {
+		log.Err(err).Msg("[SERVICE] UpdateComment - 1")
+		return err
+	}
+
 	return c.CommentRepoInterface.UpdateComment(ctx, req)
 }
