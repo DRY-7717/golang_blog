@@ -73,6 +73,6 @@ func (c *CommentRepository) UpdateComment(ctx context.Context, req entity.Commen
 		return err
 	}
 
-	return nil
+	return nil 
 
 }
