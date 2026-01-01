@@ -15,6 +15,7 @@ type User struct {
 	Role      string         `gorm:"column:role;default:'user'"`
 	Password  string         `gorm:"column:password;not null"`
 	Posts     []Post         `gorm:"foreignKey:user_id;references:id"`
+	Comments  []Comment      `gorm:"foreignKey:user_id;references:id"`
 	CreatedAt time.Time      `gorm:"column:created_at;autoCreateTime"`
 	UpdatedAt time.Time      `gorm:"column:updated_at;autoCreateTime;autoUpdateTime"`
 	DeletedAt gorm.DeletedAt `gorm:"index"`

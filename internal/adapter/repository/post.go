@@ -4,6 +4,8 @@ import (
 	"context"
 	"go_blog/core/domain/entity"
 	"go_blog/core/domain/model"
+	"go_blog/internal/adapter/repository/scope"
+	"go_blog/utils/list"
 	"go_blog/utils/pagination"
 
 	"github.com/google/uuid"
@@ -66,21 +68,12 @@ func (p *PostRepository) FindAllPost(ctx context.Context, userID uuid.UUID, sear
 		log.Err(err).Msg("[REPOSITORY] FindAllPost - 1 ")
 		return nil, 0, err
 	}
-	err := query.Select(`
-						posts.id, 
-						posts.user_id, 
-						posts.category_id, 
-						posts.title, 
-						posts.slug, 
-						posts.body,
-						posts.is_active, 
-						posts.created_at,
-						(select count(*) from likes where likes.post_id = posts.id) as like_post`).
-		Preload("User", func(db *gorm.DB) *gorm.DB {
-			return db.Select("id", "name")
-		}).Preload("Category", func(db *gorm.DB) *gorm.DB {
-		return db.Select("id", "name")
-	}).Scopes(pagination.Paginate(page, pageSize)).
+	err := query.
+		Scopes(
+			scope.SelectPostsWithLikeAndCommentCount,
+			scope.PreloadPostsRelation(false),
+			pagination.Paginate(page, pageSize),
+		).
 		Order("created_at desc").
 		Find(&modelPost).Error
 
@@ -101,7 +94,8 @@ func (p *PostRepository) FindAllPost(ctx context.Context, userID uuid.UUID, sear
 			Slug:         post.Slug,
 			Body:         post.Body,
 			IsActive:     post.IsActive,
-			LikePost:     post.LikePost,
+			LikeCount:    post.LikeCount,
+			CommentCount: post.CommentCount,
 			CreatedAt:    post.CreatedAt,
 		})
 	}
@@ -115,11 +109,11 @@ func (p *PostRepository) FindBySlugPost(ctx context.Context, slug string) (*enti
 
 	modelPost := model.Post{}
 
-	err := p.DB.Preload("User", func(db *gorm.DB) *gorm.DB {
-		return db.Select("id", "name")
-	}).Preload("Category", func(db *gorm.DB) *gorm.DB {
-		return db.Select("id", "name")
-	}).Where("slug = ?", slug).
+	err := p.DB.Where("slug = ?", slug).
+		Scopes(
+			scope.SelectPostsWithLikeAndCommentCount,
+			scope.PreloadPostsRelation(true),
+		).
 		Order("created_at desc").
 		First(&modelPost).Error
 
@@ -138,7 +132,10 @@ func (p *PostRepository) FindBySlugPost(ctx context.Context, slug string) (*enti
 		Slug:         modelPost.Slug,
 		Body:         modelPost.Body,
 		IsActive:     modelPost.IsActive,
+		LikeCount:    modelPost.LikeCount,
+		CommentCount: modelPost.CommentCount,
 		CreatedAt:    modelPost.CreatedAt,
+		Comments:     list.ToCommentEntityList(modelPost.Comments),
 	}
 
 	return postEntity, nil

@@ -17,8 +17,10 @@ type PostEntity struct {
 	Body         string    `json:"body"`
 	IsActive     bool      `json:"is_active"`
 	IsLike       bool      `json:"is_like"`
-	LikePost     int64     `json:"like_post"`
+	LikeCount    int64     `json:"like_count"`
+	CommentCount int64     `json:"comment_count"`
 	CreatedAt    time.Time `json:"created_at"`
 	User         UserEntity
 	Category     CategoryEntity
+	Comments     []CommentEntity `json:"comments"`
 }

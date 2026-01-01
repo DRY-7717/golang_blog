@@ -4,6 +4,7 @@ import (
 	"context"
 	"go_blog/core/domain/entity"
 	"go_blog/core/domain/model"
+	"go_blog/internal/adapter/repository/scope"
 	"go_blog/utils/list"
 	"go_blog/utils/pagination"
 
@@ -97,8 +98,13 @@ func (c *CategoryRepository) FindAllCategory(ctx context.Context, search string,
 func (c *CategoryRepository) FindByIDCategory(ctx context.Context, id int64) (*entity.CategoryEntity, error) {
 	modelCategory := model.Category{}
 
-	err := c.DB.Select("id", "name", "created_at").
-		Preload("Posts").
+	err := c.DB.Select(`categories.id,
+        categories.name,
+        categories.created_at,
+        (select count(*) from posts where posts.category_id = categories.id and posts.deleted_at is null) as post_count`).
+		Preload("Posts", func(db *gorm.DB) *gorm.DB {
+			return db.Scopes(scope.SelectPostsWithLikeAndCommentCount)
+		}).
 		Preload("Posts.User", func(db *gorm.DB) *gorm.DB {
 			return db.Select("id", "name")
 		}).
@@ -118,6 +124,7 @@ func (c *CategoryRepository) FindByIDCategory(ctx context.Context, id int64) (*e
 		ID:        modelCategory.ID,
 		Name:      modelCategory.Name,
 		CreatedAt: modelCategory.CreatedAt,
+		PostCount: modelCategory.PostCount,
 		Posts:     list.ToPostEntityList(modelCategory.Posts),
 	}
 

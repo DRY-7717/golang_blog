@@ -17,6 +17,8 @@ func ToPostEntityList(posts []model.Post) []entity.PostEntity {
 			Slug:         p.Slug,
 			Body:         p.Body,
 			IsActive:     p.IsActive,
+			LikeCount:    p.LikeCount,
+			CommentCount: p.CommentCount,
 			CreatedAt:    p.CreatedAt,
 		}
 	}
@@ -34,6 +36,8 @@ func ToPostResponseList(posts []entity.PostEntity) []response.PostResponse {
 			Slug:         p.Slug,
 			Body:         p.Body,
 			IsActive:     p.IsActive,
+			LikeCount:    p.LikeCount,
+			CommentCount: p.CommentCount,
 			CreatedAt:    p.CreatedAt.Format("02 Jan 2006 15:04:05"),
 		}
 	}

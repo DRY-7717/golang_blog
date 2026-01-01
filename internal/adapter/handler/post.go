@@ -7,6 +7,7 @@ import (
 	"go_blog/internal/adapter/handler/request"
 	"go_blog/internal/adapter/handler/response"
 	"go_blog/utils/conv"
+	"go_blog/utils/list"
 	"go_blog/utils/pagination"
 	"go_blog/utils/validation"
 
@@ -140,7 +141,8 @@ func (p *PostHandler) FindAllPost(c *fiber.Ctx) error {
 			Slug:         result.Slug,
 			Body:         result.Body,
 			IsActive:     result.IsActive,
-			LikePost:     result.LikePost,
+			LikeCount:    result.LikeCount,
+			CommentCount: result.CommentCount,
 			CreatedAt:    result.CreatedAt.Format("02 Jan 2006 15:04:05"),
 		})
 	}
@@ -189,8 +191,11 @@ func (p *PostHandler) FindBySlugPost(c *fiber.Ctx) error {
 	respPost.Slug = result.Slug
 	respPost.Body = result.Body
 	respPost.IsActive = result.IsActive
+	respPost.LikeCount = result.LikeCount
+	respPost.CommentCount = result.CommentCount
 	respPost.CreatedAt = result.CreatedAt.Format("02 Jan 2006 15:04:05")
-
+	respPost.Comments = list.ToCommentResponseList(result.Comments)
+	
 	resp.Meta.Message = "Fetch all post by id successfully"
 	resp.Meta.Status = true
 	resp.Data = respPost

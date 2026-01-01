@@ -142,7 +142,7 @@ func (ch *CategoryHandler) FindAllCategory(c *fiber.Ctx) error {
 // FindByIDCategory implements CategoryHandlerInterface.
 func (ch *CategoryHandler) FindByIDCategory(c *fiber.Ctx) error {
 	var (
-		respCategory = response.CategoryDetailResponse{}
+		respCategory = response.CategoryResponse{}
 		resp         = response.SuccessResponseDefault{}
 		respErr      = response.ErrorResponseDefault{}
 		ctx          = c.UserContext()
@@ -177,6 +177,7 @@ func (ch *CategoryHandler) FindByIDCategory(c *fiber.Ctx) error {
 	respCategory.ID = result.ID
 	respCategory.Name = result.Name
 	respCategory.CreatedAt = result.CreatedAt.Format("02 Jan 2006 15:04:05")
+	respCategory.PostCount = result.PostCount
 	respCategory.Posts = list.ToPostResponseList(result.Posts)
 
 	resp.Meta.Message = "Fetch category by ID successfully"
