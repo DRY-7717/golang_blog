@@ -8,7 +8,7 @@ type PostResponse struct {
 	Slug         string `json:"slug"`
 	Body         string `json:"body"`
 	IsActive     bool   `json:"is_active"`
-	IsLike       bool   `json:"is_like"`
+	IsLike       bool   `json:"is_like,omitempty"`
 	LikePost     int64  `json:"like_post"`
 	CreatedAt    string `json:"created_at"`
 }

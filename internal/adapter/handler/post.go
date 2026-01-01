@@ -140,7 +140,6 @@ func (p *PostHandler) FindAllPost(c *fiber.Ctx) error {
 			Slug:         result.Slug,
 			Body:         result.Body,
 			IsActive:     result.IsActive,
-			IsLike:       result.IsLike,
 			LikePost:     result.LikePost,
 			CreatedAt:    result.CreatedAt.Format("02 Jan 2006 15:04:05"),
 		})

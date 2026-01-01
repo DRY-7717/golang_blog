@@ -74,9 +74,8 @@ func (p *PostRepository) FindAllPost(ctx context.Context, userID uuid.UUID, sear
 						posts.slug, 
 						posts.body,
 						posts.is_active, 
-						posts.created_at, 
-						exists (select 1 from likes l where l.user_id = ? and l.post_id = posts.id) as is_like,
-						(select count(*) from likes where likes.post_id = posts.id) as like_post`, userID).
+						posts.created_at,
+						(select count(*) from likes where likes.post_id = posts.id) as like_post`).
 		Preload("User", func(db *gorm.DB) *gorm.DB {
 			return db.Select("id", "name")
 		}).Preload("Category", func(db *gorm.DB) *gorm.DB {
@@ -102,7 +101,6 @@ func (p *PostRepository) FindAllPost(ctx context.Context, userID uuid.UUID, sear
 			Slug:         post.Slug,
 			Body:         post.Body,
 			IsActive:     post.IsActive,
-			IsLike:       post.IsLike,
 			LikePost:     post.LikePost,
 			CreatedAt:    post.CreatedAt,
 		})
@@ -215,3 +213,15 @@ func (p *PostRepository) DeletePost(ctx context.Context, id int64) error {
 
 	return nil
 }
+
+// err := query.Select(`
+// 						posts.id,
+// 						posts.user_id,
+// 						posts.category_id,
+// 						posts.title,
+// 						posts.slug,
+// 						posts.body,
+// 						posts.is_active,
+// 						posts.created_at,
+// 						exists (select 1 from likes l where l.user_id = ? and l.post_id = posts.id) as is_like,
+// 						(select count(*) from likes where likes.post_id = posts.id) as like_post`, userID).
