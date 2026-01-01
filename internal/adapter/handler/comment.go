@@ -73,6 +73,8 @@ func (ch *CommentHandler) CreateComment(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)
 	}
 
+	
+
 	reqEntity := entity.CommentEntity{
 		UserID:  userID,
 		PostID:  req.PostID,
