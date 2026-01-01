@@ -19,9 +19,10 @@ type CommentService struct {
 	PostRepoInterface    repository.PostRepositoryInterface
 }
 
-func NewCommentService(commenRepoInterface repository.CommentRepositoryInterface) CommentServiceInterface {
+func NewCommentService(commentRepoInterface repository.CommentRepositoryInterface, postRepoInterface repository.PostRepositoryInterface) CommentServiceInterface {
 	return &CommentService{
-		CommentRepoInterface: commenRepoInterface,
+		CommentRepoInterface: commentRepoInterface,
+		PostRepoInterface:    postRepoInterface,
 	}
 }
 

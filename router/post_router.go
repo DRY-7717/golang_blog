@@ -14,12 +14,12 @@ import (
 
 func PostRouter(router fiber.Router, db *gorm.DB, validator *validator.Validate, config *config.Config) {
 
+	mid := middleware.NewCheckTokenMiddleware(config)
+
+	// admin posts
 	postRepository := repository.NewPostRepository(db)
 	postService := service.NewPostService(postRepository)
 	postHandler := handler.NewPostHandler(postService, validator)
-
-	mid := middleware.NewCheckTokenMiddleware(config)
-
 	posts := router.Group("/posts")
 
 	adminPost := posts.Group("/admin")
@@ -30,12 +30,21 @@ func PostRouter(router fiber.Router, db *gorm.DB, validator *validator.Validate,
 	adminPost.Delete("/:id", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.DeletePost)
 
 	// Like Post
-
 	likeRepository := repository.NewLikeRepository(db)
 	likeService := service.NewLikeService(likeRepository, postRepository)
 	likeHandler := handler.NewLikeHandler(likeService, validator)
+	
 	likes := router.Group("/likes")
-	adminLike := likes.Group("/admin")
-	adminLike.Post("", middleware.APIRateLimiter(), mid.CheckToken(), likeHandler.ToggleLike)
+	likes.Post("", middleware.APIRateLimiter(), mid.CheckToken(), likeHandler.ToggleLike)
+
+	// Comment Post
+	commentRepository := repository.NewCommentRepository(db)
+	commentService := service.NewCommentService(commentRepository, postRepository)
+	commentHandler := handler.NewCommentHandler(commentService, validator)
+
+	comments := router.Group("/comments")
+	comments.Post("", middleware.APIRateLimiter(), mid.CheckToken(), commentHandler.CreateComment)
+	comments.Delete("/:id", middleware.APIRateLimiter(), mid.CheckToken(), commentHandler.DeleteComment)
+	comments.Put("/:id", middleware.APIRateLimiter(), mid.CheckToken(), commentHandler.UpdateComment)
 
 }
