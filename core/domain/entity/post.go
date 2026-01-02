@@ -15,6 +15,7 @@ type PostEntity struct {
 	Title        string    `json:"title"`
 	Slug         string    `json:"slug"`
 	Body         string    `json:"body"`
+	ImageUrl     string    `json:"image_url"`
 	IsActive     bool      `json:"is_active"`
 	IsLike       bool      `json:"is_like"`
 	LikeCount    int64     `json:"like_count"`

@@ -83,6 +83,7 @@ func (p *PostHandler) CreatePost(c *fiber.Ctx) error {
 		CategoryID: req.CategoryID,
 		Title:      req.Title,
 		Body:       req.Body,
+		ImageUrl:   req.ImageUrl,
 		IsActive:   req.IsActive,
 	}
 
@@ -195,7 +196,7 @@ func (p *PostHandler) FindBySlugPost(c *fiber.Ctx) error {
 	respPost.CommentCount = result.CommentCount
 	respPost.CreatedAt = result.CreatedAt.Format("02 Jan 2006 15:04:05")
 	respPost.Comments = list.ToCommentResponseList(result.Comments)
-	
+
 	resp.Meta.Message = "Fetch all post by id successfully"
 	resp.Meta.Status = true
 	resp.Data = respPost

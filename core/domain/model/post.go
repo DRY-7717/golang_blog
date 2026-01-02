@@ -14,6 +14,7 @@ type Post struct {
 	Title        string         `gorm:"column:title;not null"`
 	Slug         string         `gorm:"column:slug;uniqueIndex;not null"`
 	Body         string         `gorm:"column:body;not null"`
+	ImageUrl     string         `gorm:"column:image_url;not null"`
 	IsActive     bool           `gorm:"column:is_active;default:false"`
 	User         *User          `gorm:"foreignKey:user_id;references:id"`
 	Category     *Category      `gorm:"foreignKey:category_id;references:id"`

@@ -6,6 +6,7 @@ create table
         title varchar(255) not null,
         slug varchar(255) not null unique,
         body text not null,
+        image_url varchar(255) not null,
         is_active boolean null default false,
         created_at timestamp not null default current_timestamp,
         updated_at timestamp null default current_timestamp,
@@ -13,4 +14,5 @@ create table
     );
 
 create index idx_posts_user_id on posts (user_id);
+
 create index idx_posts_category_id on posts (category_id);

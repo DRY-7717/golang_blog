@@ -41,6 +41,7 @@ func (p *PostRepository) CreatePost(ctx context.Context, req entity.PostEntity) 
 		Title:      req.Title,
 		Slug:       req.Slug,
 		Body:       req.Body,
+		ImageUrl:   req.ImageUrl,
 		IsActive:   req.IsActive,
 	}
 
