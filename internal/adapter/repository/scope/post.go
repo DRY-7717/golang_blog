@@ -9,6 +9,7 @@ func SelectPostsWithLikeAndCommentCount(db *gorm.DB) *gorm.DB {
 						posts.title, 
 						posts.slug, 
 						posts.body,
+						posts.image_url,
 						posts.is_active, 
 						posts.created_at,
 						(select count(*) from likes where likes.post_id = posts.id) as like_count,

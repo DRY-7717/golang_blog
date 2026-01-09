@@ -141,6 +141,7 @@ func (p *PostHandler) FindAllPost(c *fiber.Ctx) error {
 			Title:        result.Title,
 			Slug:         result.Slug,
 			Body:         result.Body,
+			ImageUrl:     result.ImageUrl,
 			IsActive:     result.IsActive,
 			LikeCount:    result.LikeCount,
 			CommentCount: result.CommentCount,
@@ -191,6 +192,7 @@ func (p *PostHandler) FindBySlugPost(c *fiber.Ctx) error {
 	respPost.Title = result.Title
 	respPost.Slug = result.Slug
 	respPost.Body = result.Body
+	respPost.ImageUrl = result.ImageUrl
 	respPost.IsActive = result.IsActive
 	respPost.LikeCount = result.LikeCount
 	respPost.CommentCount = result.CommentCount
@@ -263,6 +265,7 @@ func (p *PostHandler) UpdatePost(c *fiber.Ctx) error {
 		CategoryID: req.CategoryID,
 		Title:      req.Title,
 		Body:       req.Body,
+		ImageUrl:   req.ImageUrl,
 		IsActive:   req.IsActive,
 	}
 

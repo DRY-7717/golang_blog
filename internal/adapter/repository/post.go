@@ -94,6 +94,7 @@ func (p *PostRepository) FindAllPost(ctx context.Context, userID uuid.UUID, sear
 			Title:        post.Title,
 			Slug:         post.Slug,
 			Body:         post.Body,
+			ImageUrl:     post.ImageUrl,
 			IsActive:     post.IsActive,
 			LikeCount:    post.LikeCount,
 			CommentCount: post.CommentCount,
@@ -132,6 +133,7 @@ func (p *PostRepository) FindBySlugPost(ctx context.Context, slug string) (*enti
 		Title:        modelPost.Title,
 		Slug:         modelPost.Slug,
 		Body:         modelPost.Body,
+		ImageUrl:     modelPost.ImageUrl,
 		IsActive:     modelPost.IsActive,
 		LikeCount:    modelPost.LikeCount,
 		CommentCount: modelPost.CommentCount,
@@ -184,6 +186,7 @@ func (p *PostRepository) UpdatePost(ctx context.Context, req entity.PostEntity) 
 	modelPost.Title = req.Title
 	modelPost.Slug = req.Slug
 	modelPost.Body = req.Body
+	modelPost.ImageUrl = req.ImageUrl
 	modelPost.IsActive = req.IsActive
 
 	if err := p.DB.Save(&modelPost).Error; err != nil {
