@@ -18,3 +18,18 @@ func GetUserRoleByContext(c *fiber.Ctx) string {
 	claims := user.(*entity.JwtEntity)
 	return claims.Role
 }
+
+func GetGuestAuthByContext(c *fiber.Ctx) uuid.UUID {
+	user := c.Locals("user")
+
+	if user == nil {
+		return uuid.Nil
+	} 
+	claims, ok := user.(*entity.JwtEntity)
+
+	if !ok || claims == nil {
+		return uuid.Nil
+	}
+
+	return claims.UserID
+}

@@ -112,18 +112,11 @@ func (p *PostHandler) FindAllPost(c *fiber.Ctx) error {
 		ctx      = c.UserContext()
 	)
 
-	user := conv.GetUserIDByContext(c)
-	if user == uuid.Nil {
-		log.Error().Msg("[HANDLER] FindAllPost - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
-		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
-	}
+	user := conv.GetGuestAuthByContext(c)
 
 	page, pageSize := pagination.GetPaginationParams(c)
 	search := c.Query("search")
 
-	fmt.Println(search)
 	results, total, err := p.PostServiceInterface.FindAllPost(ctx, user, search, page, pageSize)
 
 	if err != nil {
@@ -143,6 +136,7 @@ func (p *PostHandler) FindAllPost(c *fiber.Ctx) error {
 			Body:         result.Body,
 			ImageUrl:     result.ImageUrl,
 			IsActive:     result.IsActive,
+			IsLike:       result.IsLike,
 			LikeCount:    result.LikeCount,
 			CommentCount: result.CommentCount,
 			CreatedAt:    result.CreatedAt.Format("02 Jan 2006 15:04:05"),

@@ -69,9 +69,10 @@ func (p *PostRepository) FindAllPost(ctx context.Context, userID uuid.UUID, sear
 		log.Err(err).Msg("[REPOSITORY] FindAllPost - 1 ")
 		return nil, 0, err
 	}
+
 	err := query.
 		Scopes(
-			scope.SelectPostsWithLikeAndCommentCount,
+			scope.SelectPostsWithLikeAndCommentCountUserID(userID),
 			scope.PreloadPostsRelation(false),
 			pagination.Paginate(page, pageSize),
 		).
@@ -95,6 +96,7 @@ func (p *PostRepository) FindAllPost(ctx context.Context, userID uuid.UUID, sear
 			Slug:         post.Slug,
 			Body:         post.Body,
 			ImageUrl:     post.ImageUrl,
+			IsLike:       post.IsLike,
 			IsActive:     post.IsActive,
 			LikeCount:    post.LikeCount,
 			CommentCount: post.CommentCount,

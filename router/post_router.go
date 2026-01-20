@@ -21,9 +21,9 @@ func PostRouter(router fiber.Router, db *gorm.DB, validator *validator.Validate,
 	postService := service.NewPostService(postRepository)
 	postHandler := handler.NewPostHandler(postService, validator)
 	posts := router.Group("/posts")
+	posts.Get("", middleware.APIRateLimiter(), mid.CheckGuestAuth(), postHandler.FindAllPost)
 
 	adminPost := posts.Group("/admin")
-	adminPost.Get("", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.FindAllPost)
 	adminPost.Post("", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.CreatePost)
 	adminPost.Get("/:slug", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.FindBySlugPost)
 	adminPost.Put("/:id", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.UpdatePost)

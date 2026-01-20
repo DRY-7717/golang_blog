@@ -9,7 +9,7 @@ type PostResponse struct {
 	Body         string            `json:"body"`
 	ImageUrl     string            `json:"image_url"`
 	IsActive     bool              `json:"is_active"`
-	IsLike       bool              `json:"is_like,omitempty"`
+	IsLike       bool              `json:"is_like"`
 	LikeCount    int64             `json:"like_count"`
 	CommentCount int64             `json:"comment_count"`
 	CreatedAt    string            `json:"created_at"`
