@@ -29,10 +29,7 @@ func NewJwt(config *config.Config) JwtInterface {
 
 func (o *Options) GenerateToken(data *entity.JwtEntity) (string, int64, error) {
 	now := time.Now().Local()
-	expiredAt := now.Add(24 * time.Hour)
-	// data.RegisteredClaims.ExpiresAt = jwt.NewNumericDate(expiredAt)
-	// data.RegisteredClaims.Issuer = o.Issuer
-	// data.RegisteredClaims.NotBefore = jwt.NewNumericDate(now)
+	expiredAt := now.Add(15 * time.Minute)
 	data.ExpiresAt = jwt.NewNumericDate(expiredAt)
 	data.Issuer = o.Issuer
 	data.NotBefore = jwt.NewNumericDate(now)

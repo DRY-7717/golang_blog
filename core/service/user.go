@@ -7,6 +7,7 @@ import (
 	"go_blog/internal/adapter/repository"
 	"go_blog/utils/auth"
 	"go_blog/utils/conv"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
@@ -14,8 +15,10 @@ import (
 
 type UserServiceInterface interface {
 	RegisterUser(ctx context.Context, request entity.UserEntity) error
-	Login(ctx context.Context, request *entity.UserEntity) (string, error)
+	Login(ctx context.Context, request entity.UserEntity) (string, string, error)
+	RefreshToken(ctx context.Context, token string) (string, string, error)
 	GetUserLogin(ctx context.Context, userID uuid.UUID) (*entity.UserEntity, error)
+	Logout(ctx context.Context, token string) error
 }
 
 type UserService struct {
@@ -36,12 +39,12 @@ func (u *UserService) RegisterUser(ctx context.Context, request entity.UserEntit
 }
 
 // Login implements UserServiceInterface.
-func (u *UserService) Login(ctx context.Context, request *entity.UserEntity) (string, error) {
+func (u *UserService) Login(ctx context.Context, request entity.UserEntity) (string, string, error) {
 	user, err := u.UserRepoInterface.GetUserByEmail(ctx, request.Email)
 
 	if err != nil {
 		log.Err(err).Msg("[SERVICE] Login - 1 ")
-		return "", err
+		return "", "", err
 	}
 
 	checkPass := conv.VerifyPassword(request.Password, user.Password)
@@ -49,25 +52,76 @@ func (u *UserService) Login(ctx context.Context, request *entity.UserEntity) (st
 	if !checkPass {
 		err := errors.New("username or password is wrong")
 		log.Err(err).Msg("[SERVICE] Login - 1 ~ Invalid Password")
-		return "", err
+		return "", "", err
 	}
 
-	jwtData := &entity.JwtEntity{
-		UserID: user.ID,
-		Role:   user.Role,
-	}
+	return u.generateTokenAndSaveSession(ctx, user.ID, user.Role, "Login")
 
-	token, _, err := u.JwtAuth.GenerateToken(jwtData)
-	if err != nil {
-		log.Err(err).Msg("[SERVICE] Login - 2 ~ Failed to generate token")
-		return "", err
-	}
+	// ini yang lama
+	// token, _, err := u.JwtAuth.GenerateToken(jwtData)
+	// if err != nil {
+	// 	log.Err(err).Msg("[SERVICE] Login - 2 ~ Failed to generate token")
+	// 	return "", "", err
+	// }
 
-	return token, nil
+	// return token, nil
 
 }
 
 // GetUserLogin implements UserServiceInterface.
 func (u *UserService) GetUserLogin(ctx context.Context, userID uuid.UUID) (*entity.UserEntity, error) {
 	return u.UserRepoInterface.GetUserLogin(ctx, userID)
+}
+
+// RefreshToken implements UserServiceInterface.
+func (u *UserService) RefreshToken(ctx context.Context, token string) (string, string, error) {
+
+	refreshToken, err := u.UserRepoInterface.FindRefreshToken(ctx, token)
+
+	oldToken := refreshToken.Token
+
+	if err != nil {
+		err := errors.New("Session Expired")
+		log.Err(err).Msg("[SERVICE] RefreshToken - 1 ~ RefreshToken")
+		return "", "", err
+	}
+
+	user, _ := u.UserRepoInterface.GetUserLogin(ctx, refreshToken.UserID)
+
+	u.UserRepoInterface.DeleteRefreshToken(ctx, oldToken)
+
+	return u.generateTokenAndSaveSession(ctx, user.ID, user.Role, "Refresh Token")
+
+}
+
+// Logout implements UserServiceInterface.
+func (u *UserService) Logout(ctx context.Context, token string) error {
+	return u.UserRepoInterface.DeleteRefreshToken(ctx, token)
+}
+
+func (u *UserService) generateTokenAndSaveSession(ctx context.Context, userID uuid.UUID, role string, service string) (string, string, error) {
+
+	jwtData := &entity.JwtEntity{
+		UserID: userID,
+		Role:   role,
+	}
+
+	accessToken, _, err := u.JwtAuth.GenerateToken(jwtData)
+	if err != nil {
+		log.Err(err).Msg("[SERVICE] " + service + " - 2 ~ Failed to generate token")
+		return "", "", err
+	}
+
+	refreshToken := uuid.New().String()
+
+	reqEntity := entity.RefreshTokenEntity{
+		UserID:    userID,
+		Token:     refreshToken,
+		ExpiredAt: time.Now().Add(7 * 24 * time.Hour),
+	}
+
+	u.UserRepoInterface.SaveRefreshToken(ctx, reqEntity)
+
+	return accessToken, refreshToken, nil
+
 }

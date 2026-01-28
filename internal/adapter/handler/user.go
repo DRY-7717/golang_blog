@@ -7,6 +7,7 @@ import (
 	"go_blog/internal/adapter/handler/response"
 	"go_blog/utils/conv"
 	"go_blog/utils/validation"
+	"time"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v2"
@@ -18,6 +19,8 @@ type UserHandlerInterface interface {
 	RegisterUser(c *fiber.Ctx) error
 	Login(c *fiber.Ctx) error
 	GetUserLogin(c *fiber.Ctx) error
+	RefreshToken(c *fiber.Ctx) error
+	Logout(c *fiber.Ctx) error
 }
 
 type UserHandler struct {
@@ -91,12 +94,12 @@ func (u *UserHandler) Login(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)
 	}
 
-	reqEntity := &entity.UserEntity{
+	reqEntity := entity.UserEntity{
 		Email:    req.Email,
 		Password: req.Password,
 	}
 
-	token, err := u.UserServiceInterface.Login(ctx, reqEntity)
+	accessToken, refreshToken, err := u.UserServiceInterface.Login(ctx, reqEntity)
 
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] Login - 3 ")
@@ -105,13 +108,34 @@ func (u *UserHandler) Login(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(respErr)
 	}
 
-	respLogin.Token = token
+	respLogin.AccessToken = accessToken
+	respLogin.RefreshToken = refreshToken
 
 	resp.Meta.Message = "success login user"
 	resp.Meta.Status = true
 	resp.Data = respLogin
 	resp.Pagination = nil
+
+	u.setCookies(c, accessToken, refreshToken, time.Now().Add(15*time.Minute), time.Now().Add(7*24*time.Hour))
+
 	return c.Status(fiber.StatusOK).JSON(resp)
+
+	// token, err := u.UserServiceInterface.Login(ctx, reqEntity)
+
+	// if err != nil {
+	// 	log.Error().Err(err).Msg("[HANDLER] Login - 3 ")
+	// 	respErr.Message = err.Error()
+	// 	respErr.Status = false
+	// 	return c.Status(fiber.StatusInternalServerError).JSON(respErr)
+	// }
+
+	// respLogin.Token = token
+
+	// resp.Meta.Message = "success login user"
+	// resp.Meta.Status = true
+	// resp.Data = respLogin
+	// resp.Pagination = nil
+	// return c.Status(fiber.StatusOK).JSON(resp)
 
 }
 
@@ -147,9 +171,109 @@ func (u *UserHandler) GetUserLogin(c *fiber.Ctx) error {
 	respUser.Address = result.Address
 	respUser.Role = result.Role
 
-	resp.Meta.Message = "Fetch category by ID successfully"
+	resp.Meta.Message = "Fetch user login successfully"
 	resp.Meta.Status = true
 	resp.Data = respUser
 	return c.Status(fiber.StatusOK).JSON(resp)
 
+}
+
+// RefreshToken implements UserHandlerInterface.
+func (u *UserHandler) RefreshToken(c *fiber.Ctx) error {
+
+	var (
+		resp            = response.SuccessResponseDefault{}
+		respLogin       = response.LoginResponse{}
+		respErr         = response.ErrorResponseDefault{}
+		ctx             = c.UserContext()
+		oldRefreshToken = c.Cookies("refresh_token")
+	)
+
+	user := conv.GetUserIDByContext(c)
+	if user == uuid.Nil {
+		log.Error().Msg("[HANDLER] RefreshToken - 2 ")
+		respErr.Meta.Message = "Unauthorized"
+		respErr.Meta.Status = false
+		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
+	}
+
+	accessToken, refreshToken, err := u.UserServiceInterface.RefreshToken(ctx, oldRefreshToken)
+
+	if err != nil {
+		u.setCookies(c, "", "", time.Now().Add(-time.Hour), time.Now().Add(-time.Hour))
+		log.Error().Msg("[HANDLER] RefreshToken - 2 ")
+		respErr.Meta.Message = "Invalid Session"
+		respErr.Meta.Status = false
+		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
+	}
+
+	respLogin.AccessToken = accessToken
+	respLogin.RefreshToken = refreshToken
+
+	resp.Meta.Message = "Token refreshed"
+	resp.Meta.Status = true
+	resp.Data = respLogin
+	resp.Pagination = nil
+
+	u.setCookies(c, accessToken, refreshToken, time.Now().Add(15*time.Minute), time.Now().Add(7*24*time.Hour))
+
+	return c.Status(fiber.StatusOK).JSON(resp)
+
+}
+
+// Logout implements UserHandlerInterface.
+func (u *UserHandler) Logout(c *fiber.Ctx) error {
+	var (
+		resp         = response.SuccessResponseDefault{}
+		respErr      = response.ErrorResponseDefault{}
+		ctx          = c.UserContext()
+		refreshToken = c.Cookies("refresh_token")
+	)
+
+	user := conv.GetUserIDByContext(c)
+	if user == uuid.Nil {
+		log.Error().Msg("[HANDLER] Logout - 1 ")
+		respErr.Meta.Message = "Unauthorized"
+		respErr.Meta.Status = false
+		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
+	}
+
+	err := u.UserServiceInterface.Logout(ctx, refreshToken)
+
+	if err != nil {
+		log.Error().Err(err).Msg("[HANDLER] Logout - 2 ")
+		respErr.Message = err.Error()
+		respErr.Status = false
+		return c.Status(fiber.StatusInternalServerError).JSON(respErr)
+	}
+
+	// remove cookies
+	u.setCookies(c, "", "", time.Now().Add(-time.Hour), time.Now().Add(-time.Hour))
+
+	resp.Meta.Message = "Logged out"
+	resp.Meta.Status = true
+	resp.Data = nil
+	return c.Status(fiber.StatusOK).JSON(resp)
+
+}
+
+func (u *UserHandler) setCookies(c *fiber.Ctx, accessToken, refreshToken string, expiredAccess time.Time, expiredRefresh time.Time) {
+	c.Cookie(&fiber.Cookie{
+		Name:     "access_token",
+		Value:    accessToken,
+		HTTPOnly: true,
+		Secure:   false,
+		SameSite: "lax",
+		Path:     "/",
+		Expires:  expiredAccess,
+	})
+	c.Cookie(&fiber.Cookie{
+		Name:     "refresh_token",
+		Value:    refreshToken,
+		HTTPOnly: true,
+		Secure:   false,
+		SameSite: "lax",
+		Path:     "/",
+		Expires:  expiredRefresh,
+	})
 }

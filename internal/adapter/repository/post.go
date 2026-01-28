@@ -217,14 +217,3 @@ func (p *PostRepository) DeletePost(ctx context.Context, id int64) error {
 	return nil
 }
 
-// err := query.Select(`
-// 						posts.id,
-// 						posts.user_id,
-// 						posts.category_id,
-// 						posts.title,
-// 						posts.slug,
-// 						posts.body,
-// 						posts.is_active,
-// 						posts.created_at,
-// 						exists (select 1 from likes l where l.user_id = ? and l.post_id = posts.id) as is_like,
-// 						(select count(*) from likes where likes.post_id = posts.id) as like_post`, userID).
