@@ -16,6 +16,7 @@ import (
 type UserServiceInterface interface {
 	RegisterUser(ctx context.Context, request entity.UserEntity) error
 	Login(ctx context.Context, request entity.UserEntity) (string, string, error)
+	ChangePassword(ctx context.Context, userID uuid.UUID, oldPass, newPass string) error
 	RefreshToken(ctx context.Context, token string) (string, string, error)
 	GetUserLogin(ctx context.Context, userID uuid.UUID) (*entity.UserEntity, error)
 	Logout(ctx context.Context, token string) error
@@ -71,6 +72,53 @@ func (u *UserService) Login(ctx context.Context, request entity.UserEntity) (str
 // GetUserLogin implements UserServiceInterface.
 func (u *UserService) GetUserLogin(ctx context.Context, userID uuid.UUID) (*entity.UserEntity, error) {
 	return u.UserRepoInterface.GetUserLogin(ctx, userID)
+}
+
+// ChangePassword implements UserServiceInterface.
+func (u *UserService) ChangePassword(ctx context.Context, userID uuid.UUID, oldPass string, newPass string) error {
+	user, err := u.UserRepoInterface.GetUserLogin(ctx, userID)
+
+	if err != nil {
+		err := errors.New("Data not found")
+		log.Err(err).Msg("[SERVICE] ChangePassword - 1 ~ Data not found")
+		return err
+	}
+
+	userByEmail, err := u.UserRepoInterface.GetUserByEmail(ctx, user.Email)
+	if err != nil {
+		err := errors.New("Data user by email not found")
+		log.Err(err).Msg("[SERVICE] ChangePassword - 2 ~ Data user by email not found")
+		return err
+	}
+
+	if !conv.VerifyPassword(oldPass, userByEmail.Password) {
+		err := errors.New("Old password doesn't match")
+		log.Err(err).Msg("[SERVICE] ChangePassword - 3 ~ Old password doesn't match")
+		return err
+	}
+
+	newHash, err := conv.GenerateHash(newPass, conv.DefaultParams)
+	if err != nil {
+		err := errors.New("Error hashing password")
+		log.Err(err).Msg("[SERVICE] ChangePassword - 4 ~ Error hashing password")
+		return err
+	}
+
+	err = u.UserRepoInterface.UpdatePassword(ctx, userID, newHash)
+	if err != nil {
+		err := errors.New("Error update password")
+		log.Err(err).Msg("[SERVICE] ChangePassword - 5 ~ Error update password")
+		return err
+	}
+
+	err = u.UserRepoInterface.DeleteAllRefreshTokens(ctx, userID)
+	if err != nil {
+		err := errors.New("Error Delete All Refresh Token")
+		log.Err(err).Msg("[SERVICE] ChangePassword - 6 ~ Delete All Refresh Token")
+		return err
+	}
+
+	return nil
 }
 
 // RefreshToken implements UserServiceInterface.

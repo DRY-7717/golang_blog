@@ -97,6 +97,20 @@ func (u *UserRepository) GetUserLogin(ctx context.Context, userID uuid.UUID) (*e
 	}, nil
 }
 
+// UpdatePassword implements UserRepositoryInterface.
+func (u *UserRepository) UpdatePassword(ctx context.Context, userID uuid.UUID, hash string) error {
+
+	err := u.DB.Model(&model.User{}).Where("id = ?", userID).Update("password", hash).Error
+
+	if err != nil {
+		log.Err(err).Msg("[REPOSITORY] UpdatePassword - 1")
+		return nil
+	}
+
+	return nil
+
+}
+
 // FindRefreshToken implements UserRepositoryInterface.
 func (u *UserRepository) FindRefreshToken(ctx context.Context, token string) (*entity.RefreshTokenEntity, error) {
 	var modelRefreshToken model.RefreshToken
@@ -104,7 +118,7 @@ func (u *UserRepository) FindRefreshToken(ctx context.Context, token string) (*e
 	err := u.DB.Where("token = ? and expired_at > ?", token, time.Now()).First(&modelRefreshToken).Error
 
 	if err != nil {
-		log.Err(err).Msg("[REPOSITORY] GetUserLogin - 1 ~ Failed to get user by id")
+		log.Err(err).Msg("[REPOSITORY] FindRefreshToken - 1")
 		return nil, err
 	}
 
@@ -131,14 +145,16 @@ func (u *UserRepository) SaveRefreshToken(ctx context.Context, req entity.Refres
 	return nil
 }
 
-// UpdatePassword implements UserRepositoryInterface.
-func (u *UserRepository) UpdatePassword(ctx context.Context, userID uuid.UUID, hash string) error {
-	panic("unimplemented")
-}
-
 // DeleteAllRefreshTokens implements UserRepositoryInterface.
 func (u *UserRepository) DeleteAllRefreshTokens(ctx context.Context, userID uuid.UUID) error {
-	panic("unimplemented")
+	modelRefreshToken := model.RefreshToken{}
+
+	if err := u.DB.Where("user_id = ?", userID).Delete(&modelRefreshToken).Error; err != nil {
+		log.Err(err).Msg("[REPOSITORY] DeleteAllRefreshTokens - 2 ")
+		return err
+	}
+
+	return nil
 }
 
 // DeleteRefreshToken implements UserRepositoryInterface.

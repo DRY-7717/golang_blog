@@ -19,6 +19,7 @@ type UserHandlerInterface interface {
 	RegisterUser(c *fiber.Ctx) error
 	Login(c *fiber.Ctx) error
 	GetUserLogin(c *fiber.Ctx) error
+	ChangePassword(c *fiber.Ctx) error
 	RefreshToken(c *fiber.Ctx) error
 	Logout(c *fiber.Ctx) error
 }
@@ -63,7 +64,6 @@ func (u *UserHandler) RegisterUser(c *fiber.Ctx) error {
 	resp.Meta.Message = "success register user"
 	resp.Meta.Status = true
 	resp.Data = nil
-	resp.Pagination = nil
 	return c.Status(fiber.StatusCreated).JSON(resp)
 
 }
@@ -175,6 +175,57 @@ func (u *UserHandler) GetUserLogin(c *fiber.Ctx) error {
 	resp.Meta.Status = true
 	resp.Data = respUser
 	return c.Status(fiber.StatusOK).JSON(resp)
+
+}
+
+// ChangePassword implements UserHandlerInterface.
+func (u *UserHandler) ChangePassword(c *fiber.Ctx) error {
+	var (
+		req     = request.ChangePasswordRequest{}
+		resp    = response.SuccessResponseDefault{}
+		respErr = response.ErrorResponseDefault{}
+		ctx     = c.UserContext()
+	)
+
+	if err := c.BodyParser(&req); err != nil {
+		log.Error().Err(err).Msg("[HANDLER] ChangePassword - 1 ")
+		respErr.Message = err.Error()
+		respErr.Status = false
+		return c.Status(fiber.StatusUnprocessableEntity).JSON(respErr)
+	}
+
+	userID := conv.GetUserIDByContext(c)
+	if userID == uuid.Nil {
+		log.Error().Msg("[HANDLER] ChangePassword - 1 ")
+		respErr.Meta.Message = "Unauthorized"
+		respErr.Meta.Status = false
+		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
+	}
+
+	if err := u.Validator.Struct(&req); err != nil {
+		log.Error().Err(err).Msg("[HANDLER] ChangePassword - 2 ")
+		errors := validation.CustomValidator(err)
+		respErr.Message = "Invalid request"
+		respErr.Status = false
+		respErr.Errors = errors
+		return c.Status(fiber.StatusBadRequest).JSON(respErr)
+	}
+
+	err := u.UserServiceInterface.ChangePassword(ctx, userID, req.OldPassword, req.NewPassword)
+	if err != nil {
+		log.Error().Err(err).Msg("[HANDLER] ChangePassword - 3 ")
+		respErr.Message = err.Error()
+		respErr.Status = false
+		return c.Status(fiber.StatusInternalServerError).JSON(respErr)
+	}
+
+	// remove cookies
+	u.setCookies(c, "", "", time.Now().Add(-time.Hour), time.Now().Add(-time.Hour))
+
+	resp.Meta.Message = "Password has been changed. Please relogin!"
+	resp.Meta.Status = true
+	resp.Data = nil
+	return c.Status(fiber.StatusCreated).JSON(resp)
 
 }
 
