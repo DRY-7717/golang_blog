@@ -125,6 +125,7 @@ func (u *UserRepository) FindRefreshToken(ctx context.Context, token string) (*e
 	return &entity.RefreshTokenEntity{
 		ID:        modelRefreshToken.ID,
 		UserID:    modelRefreshToken.UserID,
+		Token:     modelRefreshToken.Token,
 		ExpiredAt: modelRefreshToken.ExpiredAt,
 	}, nil
 }

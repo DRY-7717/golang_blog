@@ -20,12 +20,13 @@ func PostRouter(router fiber.Router, db *gorm.DB, validator *validator.Validate,
 	postRepository := repository.NewPostRepository(db)
 	postService := service.NewPostService(postRepository)
 	postHandler := handler.NewPostHandler(postService, validator)
+
 	posts := router.Group("/posts")
 	posts.Get("", middleware.APIRateLimiter(), mid.CheckGuestAuth(), postHandler.FindAllPost)
+	posts.Get("/:slug", middleware.APIRateLimiter(), mid.CheckGuestAuth(), postHandler.FindBySlugPost)
 
 	adminPost := posts.Group("/admin")
 	adminPost.Post("", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.CreatePost)
-	adminPost.Get("/:slug", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.FindBySlugPost)
 	adminPost.Put("/:id", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.UpdatePost)
 	adminPost.Delete("/:id", middleware.APIRateLimiter(), mid.CheckToken(), postHandler.DeletePost)
 
@@ -33,7 +34,7 @@ func PostRouter(router fiber.Router, db *gorm.DB, validator *validator.Validate,
 	likeRepository := repository.NewLikeRepository(db)
 	likeService := service.NewLikeService(likeRepository, postRepository)
 	likeHandler := handler.NewLikeHandler(likeService, validator)
-	
+
 	likes := router.Group("/likes")
 	likes.Post("", middleware.APIRateLimiter(), mid.CheckToken(), likeHandler.ToggleLike)
 

@@ -23,9 +23,9 @@ func AuthRouter(router fiber.Router, db *gorm.DB, validator *validator.Validate,
 	user := router.Group("/auth")
 	user.Post("/register", middleware.AuthRateLimiter(), userHandler.RegisterUser)
 	user.Post("/login", middleware.AuthRateLimiter(), userHandler.Login)
-	user.Get("/me", middleware.APIRateLimiter(), mid.CheckToken(), userHandler.GetUserLogin)
-	user.Get("/change-password", middleware.APIRateLimiter(), mid.CheckToken(), userHandler.ChangePassword)
-	user.Post("/refresh", middleware.APIRateLimiter(), mid.CheckToken(), userHandler.RefreshToken)
+	user.Post("/refresh", middleware.AuthRateLimiter(), userHandler.RefreshToken)
 	user.Post("/logout", middleware.AuthRateLimiter(), mid.CheckToken(), userHandler.Logout)
+	user.Get("/me", middleware.APIRateLimiter(), mid.CheckToken(), userHandler.GetUserLogin)
+	user.Post("/change-password", middleware.APIRateLimiter(), mid.CheckToken(), userHandler.ChangePassword)
 
 }

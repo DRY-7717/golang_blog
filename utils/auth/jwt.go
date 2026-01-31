@@ -35,6 +35,7 @@ func (o *Options) GenerateToken(data *entity.JwtEntity) (string, int64, error) {
 	data.NotBefore = jwt.NewNumericDate(now)
 	acToken := jwt.NewWithClaims(jwt.SigningMethodHS256, data)
 	token, err := acToken.SignedString([]byte(o.SigninKey))
+
 	if err != nil {
 		return "", 0, err
 	}

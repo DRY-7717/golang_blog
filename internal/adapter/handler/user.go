@@ -233,6 +233,7 @@ func (u *UserHandler) ChangePassword(c *fiber.Ctx) error {
 func (u *UserHandler) RefreshToken(c *fiber.Ctx) error {
 
 	var (
+		req             = request.RefreshTokenRequest{}
 		resp            = response.SuccessResponseDefault{}
 		respLogin       = response.LoginResponse{}
 		respErr         = response.ErrorResponseDefault{}
@@ -240,10 +241,23 @@ func (u *UserHandler) RefreshToken(c *fiber.Ctx) error {
 		oldRefreshToken = c.Cookies("refresh_token")
 	)
 
-	user := conv.GetUserIDByContext(c)
-	if user == uuid.Nil {
-		log.Error().Msg("[HANDLER] RefreshToken - 2 ")
-		respErr.Meta.Message = "Unauthorized"
+	// user := conv.GetUserIDByContext(c)
+	// if user == uuid.Nil {
+	// 	log.Error().Msg("[HANDLER] RefreshToken - 2 ")
+	// 	respErr.Meta.Message = "Unauthorized"
+	// 	respErr.Meta.Status = false
+	// 	return c.Status(fiber.StatusUnauthorized).JSON(respErr)
+	// }
+
+	if oldRefreshToken == "" {
+		if err := c.BodyParser(&req); err == nil {
+			oldRefreshToken = req.RefreshToken
+		}
+	}
+
+	if oldRefreshToken == "" {
+		log.Error().Msg("[HANDLER] RefreshToken - 1 ")
+		respErr.Meta.Message = "Refresh token required"
 		respErr.Meta.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}

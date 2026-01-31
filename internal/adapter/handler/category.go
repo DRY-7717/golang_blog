@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"fmt"
 	"go_blog/core/domain/entity"
 	"go_blog/core/service"
 	"go_blog/internal/adapter/handler/request"
@@ -130,7 +129,6 @@ func (ch *CategoryHandler) FindAllCategory(c *fiber.Ctx) error {
 		})
 	}
 
-	fmt.Println("category", c.Cookies("access_token"))
 	paginationMeta := pagination.CalculatePaginationMeta(page, pageSize, total)
 
 	resp.Meta.Message = "Fetch all category successfully"

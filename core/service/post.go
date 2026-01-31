@@ -12,7 +12,7 @@ import (
 type PostServiceInterface interface {
 	CreatePost(ctx context.Context, req entity.PostEntity) error
 	FindAllPost(ctx context.Context, userID uuid.UUID, search string, page, pageSize int) ([]entity.PostEntity, int64, error)
-	FindBySlugPost(ctx context.Context, slug string) (*entity.PostEntity, error)
+	FindBySlugPost(ctx context.Context, slug string, userID uuid.UUID) (*entity.PostEntity, error)
 	UpdatePost(ctx context.Context, req entity.PostEntity) error
 	DeletePost(ctx context.Context, id int64) error
 }
@@ -39,8 +39,8 @@ func (p *PostService) FindAllPost(ctx context.Context, userID uuid.UUID, search 
 }
 
 // FindBySlugPost implements PostServiceInterface.
-func (p *PostService) FindBySlugPost(ctx context.Context, slug string) (*entity.PostEntity, error) {
-	return p.PostRepoInterface.FindBySlugPost(ctx, slug)
+func (p *PostService) FindBySlugPost(ctx context.Context, slug string, userID uuid.UUID) (*entity.PostEntity, error) {
+	return p.PostRepoInterface.FindBySlugPost(ctx, slug, userID)
 }
 
 // UpdatePost implements PostServiceInterface.

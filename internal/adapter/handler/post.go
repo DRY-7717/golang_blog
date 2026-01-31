@@ -162,16 +162,10 @@ func (p *PostHandler) FindBySlugPost(c *fiber.Ctx) error {
 		ctx      = c.UserContext()
 	)
 
-	user := conv.GetUserIDByContext(c)
-	if user == uuid.Nil {
-		log.Error().Msg("[HANDLER] FindBySlugPost - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
-		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
-	}
+	userID := conv.GetGuestAuthByContext(c)
 
 	slug := c.Params("slug")
-	result, err := p.PostServiceInterface.FindBySlugPost(ctx, slug)
+	result, err := p.PostServiceInterface.FindBySlugPost(ctx, slug, userID)
 
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] FindBySlugPost - 2 ")
@@ -188,6 +182,7 @@ func (p *PostHandler) FindBySlugPost(c *fiber.Ctx) error {
 	respPost.Body = result.Body
 	respPost.ImageUrl = result.ImageUrl
 	respPost.IsActive = result.IsActive
+	respPost.IsLike = result.IsLike
 	respPost.LikeCount = result.LikeCount
 	respPost.CommentCount = result.CommentCount
 	respPost.CreatedAt = result.CreatedAt.Format("02 Jan 2006 15:04:05")

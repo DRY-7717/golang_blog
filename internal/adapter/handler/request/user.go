@@ -17,3 +17,7 @@ type ChangePasswordRequest struct {
 	NewPassword        string `json:"new_password" validate:"required,min=6"`
 	NewPasswordConfirm string `json:"new_password_confirm" validate:"required,min=6,eqfield=NewPassword"`
 }
+
+type RefreshTokenRequest struct {
+	RefreshToken string `json:"refresh_token"`
+}
