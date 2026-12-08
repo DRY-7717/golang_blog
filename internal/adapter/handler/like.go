@@ -42,8 +42,8 @@ func (l *LikeHandler) ToggleLike(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] ToggleLike - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -85,7 +85,7 @@ func (l *LikeHandler) ToggleLike(c *fiber.Ctx) error {
 		PostId: postID,
 	}
 
-	action, err := l.LikeServiceInterface.LikePostUser(ctx, reqEntity)
+	action, _ := l.LikeServiceInterface.LikePostUser(ctx, reqEntity)
 
 	messageResp := ""
 	if action == "create" {

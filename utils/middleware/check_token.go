@@ -40,15 +40,15 @@ func (o *Options) CheckToken() fiber.Handler {
 		}
 
 		if tokenString == "" {
-			respErr.Meta.Status = false
-			respErr.Meta.Message = "Unauthorized"
+			respErr.Status = false
+			respErr.Message = "Unauthorized"
 			return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 		}
 
 		claims, err := o.AuthJwt.VerifyAccessToken(tokenString)
 		if err != nil {
-			respErr.Meta.Status = false
-			respErr.Meta.Message = "Invalid token"
+			respErr.Status = false
+			respErr.Message = "Invalid token"
 			return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 		}
 
@@ -79,8 +79,8 @@ func (o *Options) CheckGuestAuth() fiber.Handler {
 
 		claims, err := o.AuthJwt.VerifyAccessToken(tokenString)
 		if err != nil {
-			respErr.Meta.Status = false
-			respErr.Meta.Message = "Invalid or expired token"
+			respErr.Status = false
+			respErr.Message = "Invalid or expired token"
 			return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 		}
 

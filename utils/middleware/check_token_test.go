@@ -69,8 +69,8 @@ func TestCheckTokenMiddleware_CheckToken(t *testing.T) {
 
 		var errResp response.ErrorResponseDefault
 		require.NoError(t, json.NewDecoder(resp.Body).Decode(&errResp))
-		assert.False(t, errResp.Meta.Status)
-		assert.Equal(t, "Unauthorized", errResp.Meta.Message)
+		assert.False(t, errResp.Status)
+		assert.Equal(t, "Unauthorized", errResp.Message)
 	})
 
 	t.Run("invalid token returns 401 Invalid token", func(t *testing.T) {
@@ -83,8 +83,8 @@ func TestCheckTokenMiddleware_CheckToken(t *testing.T) {
 
 		var errResp response.ErrorResponseDefault
 		require.NoError(t, json.NewDecoder(resp.Body).Decode(&errResp))
-		assert.False(t, errResp.Meta.Status)
-		assert.Equal(t, "Invalid token", errResp.Meta.Message)
+		assert.False(t, errResp.Status)
+		assert.Equal(t, "Invalid token", errResp.Message)
 	})
 }
 
@@ -157,8 +157,8 @@ func TestCheckTokenMiddleware_CheckGuestAuth(t *testing.T) {
 
 		var errResp response.ErrorResponseDefault
 		require.NoError(t, json.NewDecoder(resp.Body).Decode(&errResp))
-		assert.False(t, errResp.Meta.Status)
-		assert.Equal(t, "Invalid or expired token", errResp.Meta.Message)
+		assert.False(t, errResp.Status)
+		assert.Equal(t, "Invalid or expired token", errResp.Message)
 	})
 }
 

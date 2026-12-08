@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"database/sql/driver"
-	"fmt"
 	"io"
 	"sync"
 	"testing"
@@ -142,7 +141,7 @@ func newMockGormDB(t *testing.T, steps ...mockStep) *gorm.DB {
 		SkipDefaultTransaction: true,
 		Logger:                 logger.Discard,
 	})
-	require.NoError(t, err, fmt.Sprintf("failed to open mock gorm db"))
+	require.NoError(t, err, "failed to open mock gorm db")
 	return db
 }
 

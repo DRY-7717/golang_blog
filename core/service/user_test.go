@@ -168,7 +168,7 @@ func TestUserService_ChangePassword(t *testing.T) {
 		repo.On("GetUserLogin", ctx, userID).Return(nil, errors.New("db err")).Once()
 
 		err := svc.ChangePassword(ctx, userID, "oldpass", "newpass")
-		assert.EqualError(t, err, "Data not found")
+		assert.EqualError(t, err, "data not found")
 		repo.AssertExpectations(t)
 	})
 
@@ -181,7 +181,7 @@ func TestUserService_ChangePassword(t *testing.T) {
 		repo.On("GetUserByEmail", ctx, "bima@example.com").Return(nil, errors.New("db err")).Once()
 
 		err := svc.ChangePassword(ctx, userID, "oldpass", "newpass")
-		assert.EqualError(t, err, "Data user by email not found")
+		assert.EqualError(t, err, "data user by email not found")
 		repo.AssertExpectations(t)
 	})
 
@@ -194,7 +194,7 @@ func TestUserService_ChangePassword(t *testing.T) {
 		repo.On("GetUserByEmail", ctx, "bima@example.com").Return(&entity.UserEntity{ID: userID, Email: "bima@example.com", Password: oldHash}, nil).Once()
 
 		err := svc.ChangePassword(ctx, userID, "wrong-oldpass", "newpass")
-		assert.EqualError(t, err, "Old password doesn't match")
+		assert.EqualError(t, err, "old password doesn't match")
 		repo.AssertExpectations(t)
 	})
 
@@ -213,7 +213,7 @@ func TestUserService_ChangePassword(t *testing.T) {
 		repo.On("GetUserByEmail", ctx, "bima@example.com").Return(&entity.UserEntity{ID: userID, Email: "bima@example.com", Password: oldHash}, nil).Once()
 
 		err := svc.ChangePassword(ctx, userID, "oldpass", "newpass")
-		assert.EqualError(t, err, "Error hashing password")
+		assert.EqualError(t, err, "error hashing password")
 		repo.AssertExpectations(t)
 	})
 
@@ -227,7 +227,7 @@ func TestUserService_ChangePassword(t *testing.T) {
 		repo.On("UpdatePassword", ctx, userID, mock.AnythingOfType("string")).Return(errors.New("update err")).Once()
 
 		err := svc.ChangePassword(ctx, userID, "oldpass", "newpass")
-		assert.EqualError(t, err, "Error update password")
+		assert.EqualError(t, err, "error update password")
 		repo.AssertExpectations(t)
 	})
 
@@ -242,7 +242,7 @@ func TestUserService_ChangePassword(t *testing.T) {
 		repo.On("DeleteAllRefreshTokens", ctx, userID).Return(errors.New("delete err")).Once()
 
 		err := svc.ChangePassword(ctx, userID, "oldpass", "newpass")
-		assert.EqualError(t, err, "Error Delete All Refresh Token")
+		assert.EqualError(t, err, "error delete all refresh token")
 		repo.AssertExpectations(t)
 	})
 }
@@ -287,7 +287,7 @@ func TestUserService_RefreshToken(t *testing.T) {
 		repo.On("FindRefreshToken", ctx, "expired-tok").Return(nil, errors.New("not found")).Once()
 
 		access, refresh, err := svc.RefreshToken(ctx, "expired-tok")
-		assert.EqualError(t, err, "Session Expired")
+		assert.EqualError(t, err, "session expired")
 		assert.Empty(t, access)
 		assert.Empty(t, refresh)
 		repo.AssertExpectations(t)

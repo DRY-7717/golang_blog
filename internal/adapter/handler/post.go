@@ -49,8 +49,8 @@ func (p *PostHandler) CreatePost(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] CreatePost - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -208,8 +208,8 @@ func (p *PostHandler) UpdatePost(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] UpdatePost - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -286,8 +286,8 @@ func (p *PostHandler) DeletePost(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] DeletePost - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 

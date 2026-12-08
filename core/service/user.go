@@ -81,41 +81,41 @@ func (u *UserService) ChangePassword(ctx context.Context, userID uuid.UUID, oldP
 	user, err := u.UserRepoInterface.GetUserLogin(ctx, userID)
 
 	if err != nil {
-		err := errors.New("Data not found")
+		err := errors.New("data not found")
 		log.Err(err).Msg("[SERVICE] ChangePassword - 1 ~ Data not found")
 		return err
 	}
 
 	userByEmail, err := u.UserRepoInterface.GetUserByEmail(ctx, user.Email)
 	if err != nil {
-		err := errors.New("Data user by email not found")
+		err := errors.New("data user by email not found")
 		log.Err(err).Msg("[SERVICE] ChangePassword - 2 ~ Data user by email not found")
 		return err
 	}
 
 	if !conv.VerifyPassword(oldPass, userByEmail.Password) {
-		err := errors.New("Old password doesn't match")
+		err := errors.New("old password doesn't match")
 		log.Err(err).Msg("[SERVICE] ChangePassword - 3 ~ Old password doesn't match")
 		return err
 	}
 
 	newHash, err := generateHash(newPass, conv.DefaultParams)
 	if err != nil {
-		err := errors.New("Error hashing password")
+		err := errors.New("error hashing password")
 		log.Err(err).Msg("[SERVICE] ChangePassword - 4 ~ Error hashing password")
 		return err
 	}
 
 	err = u.UserRepoInterface.UpdatePassword(ctx, userID, newHash)
 	if err != nil {
-		err := errors.New("Error update password")
+		err := errors.New("error update password")
 		log.Err(err).Msg("[SERVICE] ChangePassword - 5 ~ Error update password")
 		return err
 	}
 
 	err = u.UserRepoInterface.DeleteAllRefreshTokens(ctx, userID)
 	if err != nil {
-		err := errors.New("Error Delete All Refresh Token")
+		err := errors.New("error delete all refresh token")
 		log.Err(err).Msg("[SERVICE] ChangePassword - 6 ~ Delete All Refresh Token")
 		return err
 	}
@@ -129,7 +129,7 @@ func (u *UserService) RefreshToken(ctx context.Context, token string) (string, s
 	refreshToken, err := u.UserRepoInterface.FindRefreshToken(ctx, token)
 
 	if err != nil {
-		err := errors.New("Session Expired")
+		err := errors.New("session expired")
 		log.Err(err).Msg("[SERVICE] RefreshToken - 1 ~ RefreshToken")
 		return "", "", err
 	}
@@ -138,7 +138,7 @@ func (u *UserService) RefreshToken(ctx context.Context, token string) (string, s
 
 	user, _ := u.UserRepoInterface.GetUserLogin(ctx, refreshToken.UserID)
 
-	u.UserRepoInterface.DeleteRefreshToken(ctx, oldToken)
+	_ = u.UserRepoInterface.DeleteRefreshToken(ctx, oldToken)
 
 	return u.generateTokenAndSaveSession(ctx, user.ID, user.Role, "Refresh Token")
 
@@ -170,7 +170,7 @@ func (u *UserService) generateTokenAndSaveSession(ctx context.Context, userID uu
 		ExpiredAt: time.Now().Add(7 * 24 * time.Hour),
 	}
 
-	u.UserRepoInterface.SaveRefreshToken(ctx, reqEntity)
+	_ = u.UserRepoInterface.SaveRefreshToken(ctx, reqEntity)
 
 	return accessToken, refreshToken, nil
 

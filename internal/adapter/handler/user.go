@@ -151,8 +151,8 @@ func (u *UserHandler) GetUserLogin(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] GetUserLogin - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -197,8 +197,8 @@ func (u *UserHandler) ChangePassword(c *fiber.Ctx) error {
 	userID := conv.GetUserIDByContext(c)
 	if userID == uuid.Nil {
 		log.Error().Msg("[HANDLER] ChangePassword - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -257,8 +257,8 @@ func (u *UserHandler) RefreshToken(c *fiber.Ctx) error {
 
 	if oldRefreshToken == "" {
 		log.Error().Msg("[HANDLER] RefreshToken - 1 ")
-		respErr.Meta.Message = "Refresh token required"
-		respErr.Meta.Status = false
+		respErr.Message = "Refresh token required"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -267,8 +267,8 @@ func (u *UserHandler) RefreshToken(c *fiber.Ctx) error {
 	if err != nil {
 		u.setCookies(c, "", "", time.Now().Add(-time.Hour), time.Now().Add(-time.Hour))
 		log.Error().Msg("[HANDLER] RefreshToken - 2 ")
-		respErr.Meta.Message = "Invalid Session"
-		respErr.Meta.Status = false
+		respErr.Message = "Invalid Session"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -298,8 +298,8 @@ func (u *UserHandler) Logout(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] Logout - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 

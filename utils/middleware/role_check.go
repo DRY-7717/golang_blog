@@ -13,8 +13,8 @@ func RoleOnly(role string) fiber.Handler {
 		userRole := conv.GetUserRoleByContext(c)
 
 		if userRole != role {
-			respErr.Meta.Status = false
-			respErr.Meta.Message = "Access denied"
+			respErr.Status = false
+			respErr.Message = "Access denied"
 			return c.Status(fiber.StatusForbidden).JSON(respErr)
 		}
 

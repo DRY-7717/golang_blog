@@ -46,8 +46,8 @@ func (ch *CommentHandler) CreateComment(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] CreateComment - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -111,8 +111,8 @@ func (ch *CommentHandler) DeleteComment(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] DeleteComment - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -155,8 +155,8 @@ func (ch *CommentHandler) UpdateComment(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] UpdateComment - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 

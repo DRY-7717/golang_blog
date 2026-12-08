@@ -61,7 +61,7 @@ func (u *UploadImageHandler) UploadImage(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)
 	}
 
-	defer src.Close()
+	defer func() { _ = src.Close() }()
 
 	fileBuffer := new(bytes.Buffer)
 

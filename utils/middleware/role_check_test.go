@@ -45,8 +45,8 @@ func TestRoleOnly(t *testing.T) {
 
 		var errResp response.ErrorResponseDefault
 		require.NoError(t, json.NewDecoder(resp.Body).Decode(&errResp))
-		assert.False(t, errResp.Meta.Status)
-		assert.Equal(t, "Access denied", errResp.Meta.Message)
+		assert.False(t, errResp.Status)
+		assert.Equal(t, "Access denied", errResp.Message)
 	})
 }
 

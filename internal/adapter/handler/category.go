@@ -49,8 +49,8 @@ func (ch *CategoryHandler) CreateCategory(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] CreateCategory - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -103,8 +103,8 @@ func (ch *CategoryHandler) FindAllCategory(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] FindAllCategory - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -151,8 +151,8 @@ func (ch *CategoryHandler) FindByIDCategory(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] FindByIDCategory - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -200,8 +200,8 @@ func (ch *CategoryHandler) UpdateCategory(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] UpdateCategory - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
@@ -263,8 +263,8 @@ func (ch *CategoryHandler) DeleteCategory(c *fiber.Ctx) error {
 	user := conv.GetUserIDByContext(c)
 	if user == uuid.Nil {
 		log.Error().Msg("[HANDLER] DeleteCategory - 1 ")
-		respErr.Meta.Message = "Unauthorized"
-		respErr.Meta.Status = false
+		respErr.Message = "Unauthorized"
+		respErr.Status = false
 		return c.Status(fiber.StatusUnauthorized).JSON(respErr)
 	}
 
