@@ -1,7 +1,6 @@
-package utils
+package validation
 
 import (
-	"go_blog/utils/validation"
 	"testing"
 
 	"github.com/go-playground/validator/v10"
@@ -27,13 +26,13 @@ func TestValidationTagRequired(t *testing.T) {
 
 	assert.Error(t, err)
 
-	results := validation.CustomValidator(err)
+	results := CustomValidator(err)
 
 	assert.NotEmpty(t, results)
 	assert.Contains(t, results[0], "Name")
 	assert.Contains(t, results[0], "required")
-
 }
+
 func TestValidationTagEmail(t *testing.T) {
 	req := RequestTest{
 		Name:     "bima",
@@ -45,12 +44,11 @@ func TestValidationTagEmail(t *testing.T) {
 
 	assert.Error(t, err)
 
-	results := validation.CustomValidator(err)
+	results := CustomValidator(err)
 
 	assert.NotEmpty(t, results)
 	assert.Contains(t, results[0], "Email")
 	assert.Contains(t, results[0], "email")
-
 }
 
 func TestValidationTagMin(t *testing.T) {
@@ -64,7 +62,7 @@ func TestValidationTagMin(t *testing.T) {
 
 	assert.Error(t, err)
 
-	results := validation.CustomValidator(err)
+	results := CustomValidator(err)
 
 	assert.NotEmpty(t, results)
 	assert.Contains(t, results[0], "Password")
@@ -83,10 +81,11 @@ func TestValidationTagMax(t *testing.T) {
 
 	assert.Error(t, err)
 
-	results := validation.CustomValidator(err)
+	results := CustomValidator(err)
 
 	assert.NotEmpty(t, results)
 	assert.Contains(t, results[0], "Password")
 	assert.Contains(t, results[0], "max")
 	assert.Contains(t, results[0], "6")
 }
+

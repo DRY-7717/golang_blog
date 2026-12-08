@@ -63,7 +63,7 @@ func (l *LikeHandler) ToggleLike(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)
 	}
 
-	userID, err := uuid.Parse(req.UserID)
+	userID, err := parseUUID(req.UserID)
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] ToggleLike - 4")
 		respErr.Message = "Invalid user_id format"

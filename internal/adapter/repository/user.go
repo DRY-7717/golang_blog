@@ -33,10 +33,12 @@ func NewUserRepository(db *gorm.DB) UserRepositoryInterface {
 	}
 }
 
+var generatePasswordHash = conv.GenerateHash
+
 // RegisterUser implements UserRepositoryInterface.
 func (u *UserRepository) RegisterUser(ctx context.Context, request entity.UserEntity) error {
 
-	password, err := conv.GenerateHash(request.Password, conv.DefaultParams)
+	password, err := generatePasswordHash(request.Password, conv.DefaultParams)
 
 	if err != nil {
 		log.Error().Err(err).Msg("[REPOSITORY] RegisterUser - 1 ")

@@ -70,7 +70,7 @@ func (p *PostHandler) CreatePost(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)
 	}
 
-	userID, err := uuid.Parse(req.UserID)
+	userID, err := parseUUID(req.UserID)
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] CreatePost - 4")
 		respErr.Message = "Invalid user_id format"
@@ -188,7 +188,7 @@ func (p *PostHandler) FindBySlugPost(c *fiber.Ctx) error {
 	respPost.CreatedAt = result.CreatedAt.Format("02 Jan 2006 15:04:05")
 	respPost.Comments = list.ToCommentResponseList(result.Comments)
 
-	resp.Meta.Message = "Fetch all post by id successfully"
+	resp.Meta.Message = "Fetch all post by slug successfully"
 	resp.Meta.Status = true
 	resp.Data = respPost
 	resp.Pagination = nil
@@ -240,7 +240,7 @@ func (p *PostHandler) UpdatePost(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)
 	}
 
-	userID, err := uuid.Parse(req.UserID)
+	userID, err := parseUUID(req.UserID)
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] UpdatePost - 5")
 		respErr.Message = "Invalid menu_id format"

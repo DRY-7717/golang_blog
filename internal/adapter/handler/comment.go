@@ -32,6 +32,8 @@ func NewCommentHandler(commentServiceInterface service.CommentServiceInterface, 
 	}
 }
 
+var parseUUID = uuid.Parse
+
 // CreateComment implements CommentHandlerInterface.
 func (ch *CommentHandler) CreateComment(c *fiber.Ctx) error {
 	var (
@@ -65,7 +67,7 @@ func (ch *CommentHandler) CreateComment(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)
 	}
 
-	userID, err := uuid.Parse(req.UserID)
+	userID, err := parseUUID(req.UserID)
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] CreateComment - 4")
 		respErr.Message = "Invalid user_id format"
@@ -184,7 +186,7 @@ func (ch *CommentHandler) UpdateComment(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)
 	}
 
-	userID, err := uuid.Parse(req.UserID)
+	userID, err := parseUUID(req.UserID)
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] UpdateComment - 5")
 		respErr.Message = "Invalid user_id format"

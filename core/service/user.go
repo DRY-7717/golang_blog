@@ -34,6 +34,8 @@ func NewUserService(userRepoInterface repository.UserRepositoryInterface, jwtaut
 	}
 }
 
+var generateHash = conv.GenerateHash
+
 // RegisterUser implements UserServiceInterface.
 func (u *UserService) RegisterUser(ctx context.Context, request entity.UserEntity) error {
 	return u.UserRepoInterface.RegisterUser(ctx, request)
@@ -97,7 +99,7 @@ func (u *UserService) ChangePassword(ctx context.Context, userID uuid.UUID, oldP
 		return err
 	}
 
-	newHash, err := conv.GenerateHash(newPass, conv.DefaultParams)
+	newHash, err := generateHash(newPass, conv.DefaultParams)
 	if err != nil {
 		err := errors.New("Error hashing password")
 		log.Err(err).Msg("[SERVICE] ChangePassword - 4 ~ Error hashing password")
@@ -126,13 +128,13 @@ func (u *UserService) RefreshToken(ctx context.Context, token string) (string, s
 
 	refreshToken, err := u.UserRepoInterface.FindRefreshToken(ctx, token)
 
-	oldToken := refreshToken.Token
-
 	if err != nil {
 		err := errors.New("Session Expired")
 		log.Err(err).Msg("[SERVICE] RefreshToken - 1 ~ RefreshToken")
 		return "", "", err
 	}
+
+	oldToken := refreshToken.Token
 
 	user, _ := u.UserRepoInterface.GetUserLogin(ctx, refreshToken.UserID)
 

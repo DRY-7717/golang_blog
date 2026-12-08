@@ -6,6 +6,7 @@ import (
 	"go_blog/internal/adapter/handler/response"
 	"go_blog/internal/adapter/storage"
 	"io"
+	"mime/multipart"
 	"path/filepath"
 	"time"
 
@@ -28,6 +29,13 @@ func NewUploadImageHandler(storageInterface storage.SupaBaseInterface) UploadIma
 	}
 }
 
+var (
+	openMultipartFile = func(fh *multipart.FileHeader) (multipart.File, error) {
+		return fh.Open()
+	}
+	copyBuffer = io.Copy
+)
+
 // UploadImage implements UploadImageHandlerInterface.
 func (u *UploadImageHandler) UploadImage(c *fiber.Ctx) error {
 	var (
@@ -44,7 +52,7 @@ func (u *UploadImageHandler) UploadImage(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(respErr)
 	}
 
-	src, err := file.Open()
+	src, err := openMultipartFile(file)
 
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] UploadImage -2")
@@ -57,7 +65,7 @@ func (u *UploadImageHandler) UploadImage(c *fiber.Ctx) error {
 
 	fileBuffer := new(bytes.Buffer)
 
-	_, err = io.Copy(fileBuffer, src)
+	_, err = copyBuffer(fileBuffer, src)
 
 	if err != nil {
 		log.Error().Err(err).Msg("[HANDLER] UploadImage -3")
