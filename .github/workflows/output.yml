@@ -1,0 +1,10 @@
+name: output information
+on: workflow_dispatch
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Output github context #mengambil info berbentuk json hasil dari deploynya / log lah simpelnya
+        env:
+          GITHUB_CONTEXT: ${{ toJson(github) }}
+        run: echo "$GITHUB_CONTEXT"
