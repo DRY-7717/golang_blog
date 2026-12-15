@@ -1,5 +1,5 @@
 # ini contoh kalo workflownya ga dipisah dalam artian satu workflow langsung semua
-# workflow oneline ini cuma untuk project kecil aja
+# workflow oneline ini cuma untuk project kecil aja testttttt
 name: contoh satu workflow buat semua
 on: 
   push:
