@@ -1,7 +1,9 @@
 # ini contoh kalo workflownya ga dipisah dalam artian satu workflow langsung semua
 # workflow oneline ini cuma untuk project kecil aja
 name: contoh satu workflow buat semua
-on: [push, workflow_dispatch]
+on: 
+  push:
+    branches: ["main"]
 
 jobs:
   deploy:
