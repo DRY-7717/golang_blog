@@ -1,0 +1,25 @@
+# ini contoh kalo workflownya ga dipisah dalam artian satu workflow langsung semua
+# workflow oneline ini cuma untuk project kecil aja
+name: contoh satu workflow buat semua
+on: [push, workflow_dispatch]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Code
+        uses: actions/checkout@v7
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.25.2"
+      - name: Running Linter
+        uses: golangci/golangci-lint-action@v9
+      - name: Testing
+        run: go test -v ./...
+      - name: Build
+        run: go build -v ./...
+      - name: deploy code
+        run: echo "Deploying code..."
+
+    
